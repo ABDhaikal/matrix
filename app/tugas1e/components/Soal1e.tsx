@@ -1,0 +1,16 @@
+const Soal1e = () => {
+  return (
+    <section className="flex flex-col items-center justify-center">
+      <h2 className="text-2xl font-bold mb-4">TUGAS 1E: PROGRAM ELIMINASI GAUSS JORDAN</h2>
+      <div className="flex flex-col items-start w-full bg-red-300 p-10 rounded-4xl text-black">
+        <p className="font-bold">
+          1. Membaca Input Dalam Bentuk Matriks (dari File csv atau TXT)
+        </p>
+        <p className="ml-5">Sampai 10 variabel</p>
+        <p className="font-bold">2. Mampu melakukan Eliminasi Gauss Jordan</p>
+      </div>
+    </section>
+  );
+};
+
+export default Soal1e;
