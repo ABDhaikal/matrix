@@ -25,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[url('/stardewbackground.png')] bg-cover pt-10 text-white h-full min-h-screen`}
       >
         {children}
       </body>

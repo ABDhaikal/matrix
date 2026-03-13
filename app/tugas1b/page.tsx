@@ -1,21 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DisplayMatrix from "../components/DisplayMatrix";
 import InputMatrix from "../components/InputMatrix";
 import InputRow from "./components/InputRow";
+import Soal1b from "./components/Soal1b";
+import { RefreshCcw, Upload } from "lucide-react";
 
 type Matrix = Array<Array<number | string>>;
 
 const Tugas1bpage = () => {
-  const [dimension, setDimension] = useState(3);
-  const [numrow, setNumRow] = useState(dimension);
+  const [numrowA, setNumRowA] = useState(3);
+  const [numcolsA, setNumColsA] = useState(3);
+  const [numcolsB, setNumColsB] = useState(3);
   const [matrixA, setMatrixA] = useState<Matrix>(
-    Array.from({ length: dimension }, () => Array(dimension).fill("")),
+    Array.from({ length: numrowA }, () => Array(numcolsA).fill("")),
   );
 
   const [matrixB, setMatrixB] = useState<Matrix>(
-    Array.from({ length: dimension }, () => Array(dimension).fill("")),
+    Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
   );
   const [scalarInput, setScalarInput] = useState("1");
   const [processState, setProcessState] = useState("");
@@ -38,31 +41,17 @@ const Tugas1bpage = () => {
     return newMatrix;
   };
 
-  const handleDimensionChange = (newDimension: number) => {
-    setDimension(newDimension);
-    setNumRow(newDimension);
-    setMatrixA(
-      Array.from({ length: newDimension }, () => Array(newDimension).fill("")),
-    );
-    setMatrixB(
-      Array.from({ length: newDimension }, () => Array(newDimension).fill("")),
-    );
-    setResult([]);
-    setProcessState("");
-    setProcesResult([]);
-  };
-
   const handlePenjumlahan = () => {
     setProcessState("penjumlahan");
-    const newResult = Array.from({ length: dimension }, (_, i) =>
+    const newResult = Array.from({ length: numrowA }, (_, i) =>
       Array.from(
-        { length: dimension },
+        { length: numcolsA },
         (_, j) => toNumber(matrixA[i][j]) + toNumber(matrixB[i][j]),
       ),
     );
-    const newProcessResult = Array.from({ length: dimension }, (_, i) =>
+    const newProcessResult = Array.from({ length: numrowA }, (_, i) =>
       Array.from(
-        { length: dimension },
+        { length: numcolsA },
         (_, j) => `${matrixA[i][j] || 0} + ${matrixB[i][j] || 0}`,
       ),
     );
@@ -72,15 +61,15 @@ const Tugas1bpage = () => {
 
   const handlePengurangan = () => {
     setProcessState("pengurangan");
-    const newResult = Array.from({ length: dimension }, (_, i) =>
+    const newResult = Array.from({ length: numrowA }, (_, i) =>
       Array.from(
-        { length: dimension },
+        { length: numcolsA },
         (_, j) => toNumber(matrixA[i][j]) - toNumber(matrixB[i][j]),
       ),
     );
-    const newProcessResult = Array.from({ length: dimension }, (_, i) =>
+    const newProcessResult = Array.from({ length: numrowA }, (_, i) =>
       Array.from(
-        { length: dimension },
+        { length: numcolsA },
         (_, j) => `${matrixA[i][j] || 0} - ${matrixB[i][j] || 0}`,
       ),
     );
@@ -90,19 +79,19 @@ const Tugas1bpage = () => {
 
   const handlePerkalian = () => {
     setProcessState("perkalian");
-    const newResult = Array.from({ length: dimension }, (_, i) =>
-      Array.from({ length: dimension }, (_, j) => {
+    const newResult = Array.from({ length: numrowA }, (_, i) =>
+      Array.from({ length: numcolsB }, (_, j) => {
         let sum = 0;
-        for (let k = 0; k < dimension; k += 1) {
+        for (let k = 0; k < numcolsA; k += 1) {
           sum += toNumber(matrixA[i][k]) * toNumber(matrixB[k][j]);
         }
         return sum;
       }),
     );
-    const newProcessResult = Array.from({ length: dimension }, (_, i) =>
-      Array.from({ length: dimension }, (_, j) => {
+    const newProcessResult = Array.from({ length: numrowA }, (_, i) =>
+      Array.from({ length: numcolsB }, (_, j) => {
         const terms = Array.from(
-          { length: dimension },
+          { length: numcolsA },
           (_, k) => `(${matrixA[i][k] || 0}×${matrixB[k][j] || 0})`,
         );
         return terms.join(" + ");
@@ -115,15 +104,15 @@ const Tugas1bpage = () => {
   const handlePerkalianSkalar = () => {
     setProcessState("perkalian skalar");
     const scalar = toNumber(scalarInput);
-    const newResult = Array.from({ length: dimension }, (_, i) =>
+    const newResult = Array.from({ length: numrowA }, (_, i) =>
       Array.from(
-        { length: dimension },
+        { length: numcolsA },
         (_, j) => toNumber(matrixA[i][j]) * scalar,
       ),
     );
-    const newProcessResult = Array.from({ length: dimension }, (_, i) =>
+    const newProcessResult = Array.from({ length: numrowA }, (_, i) =>
       Array.from(
-        { length: dimension },
+        { length: numcolsA },
         (_, j) => `${matrixA[i][j] || 0} × ${scalar}`,
       ),
     );
@@ -131,109 +120,145 @@ const Tugas1bpage = () => {
     setProcesResult(newProcessResult);
   };
 
+  useEffect(() => {
+    setMatrixA(Array.from({ length: numrowA }, () => Array(numcolsA).fill("")));
+    setMatrixB(
+      Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
+    );
+  }, [numrowA, numcolsA]);
+
+  useEffect(() => {
+    setMatrixB(
+      Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
+    );
+  }, [numcolsA, numcolsB]);
+
   return (
-    <div className="container flex items-center justify-center pt-2 flex-col">
+    <div className="container flex items-center justify-center pt-2 flex-col space-y-6 mx-auto p-5">
       <h1 className="text-3xl font-bold p-2">Tugas 1B</h1>
-      <div className="flex flex-col">
-        <div className="text-center">
-          Select Dimension: {dimension}x{dimension}
-        </div>
-        <div className="grid grid-cols-2">
-          <div
-            className="cursor-pointer flex items-center justify-center p-2 m-2 bg-blue-500 text-white rounded-md"
-            onClick={() => handleDimensionChange(2)}
-          >
-            2x2
-          </div>
-          <div
-            className="cursor-pointer flex items-center justify-center p-2 m-2 bg-blue-500 text-white rounded-md"
-            onClick={() => handleDimensionChange(3)}
-          >
-            3x3
-          </div>
-          <InputRow
-            numCols={dimension}
-            ColsOnchange={handleDimensionChange}
-            numRow={dimension}
-            RowsOnchange={handleDimensionChange}
-          />
-        </div>
+      <Soal1b />
 
-        {/* Input matrix */}
-        <div className="flex items-center justify-around   gap-4">
-          {/* input matrix A */}
-          <InputMatrix
-            matrix={matrixA}
-            onChange={(newMatrix) => setMatrixA(newMatrix)}
-            numCols={dimension}
-            numRows={dimension}
-          />
-          {/* display matrix B */}
-          <InputMatrix
-            matrix={matrixB}
-            onChange={(newMatrix) => setMatrixB(newMatrix)}
-            numCols={dimension}
-            numRows={dimension}
-          />
-        </div>
+      <div className="flex flex-col items-start w-full space-y-4 bg-[#fae894] border-5 border-[#413014] shadow-black/30  shadow-[-8px_8px_0px_0px] p-8 rounded-4xl text-black">
+        <h2 className="font-bold text-2xl">Input Matriks :</h2>
 
-        <div className="flex items-center justify-center gap-2 my-2">
-          <label htmlFor="scalar-input" className="text-sm font-medium">
-            Skalar
-          </label>
-          <input
-            id="scalar-input"
-            type="number"
-            value={scalarInput}
-            onChange={(e) => setScalarInput(e.target.value)}
-            className="border p-1 w-24"
-          />
-        </div>
-
-        <h2 className="text-xl font-bold">Result</h2>
-        <div className="grid grid-cols-4">
-          <div
-            className="cursor-pointer flex items-center justify-center p-2 m-2 bg-blue-500 text-white rounded-md"
-            onClick={handlePenjumlahan}
-          >
-            penjumlahan
-          </div>
-          <div
-            className="cursor-pointer flex items-center justify-center p-2 m-2 bg-blue-500 text-white rounded-md"
-            onClick={handlePengurangan}
-          >
-            pengurangan
-          </div>
-          <div
-            className="cursor-pointer flex items-center justify-center p-2 m-2 bg-blue-500 text-white rounded-md"
-            onClick={handlePerkalian}
-          >
-            perkalian
-          </div>
-          <div
-            className="cursor-pointer flex items-center justify-center p-2 m-2 bg-blue-500 text-white rounded-md"
-            onClick={handlePerkalianSkalar}
-          >
-            perkalian skalar
-          </div>
-        </div>
-        {processState && (
-          <div className="p-2">
-            <div className="mb-2 text-sm">Proses: {processState}</div>
-            {procesResult.length > 0 && (
-              <div className="mb-3">
-                <h3 className="font-semibold mb-1">Process Matrix</h3>
-                <DisplayMatrix matrix={procesResult} />
+        <div className="grid grid-cols-2 w-full gap-8">
+          {/* input a */}
+          <div className="p-2 space-y-3">
+            <h3 className="font-bold text-xl">Matriks A :</h3>
+            <div className="flex gap-2 justify-between">
+              <div className="space-y-3">
+                <div className="flex space-x-2 items-center">
+                  <p> Jumlah Baris :</p>
+                  <input
+                    type="number"
+                    value={numrowA}
+                    onChange={(e) => setNumRowA(Number(e.target.value))}
+                    className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
+                  />
+                </div>
+                <div className="flex space-x-2 items-center">
+                  <p> Jumlah kolom :</p>
+                  <div className="border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                    2
+                  </div>
+                  <div className="border-2 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]/50">
+                    3
+                  </div>
+                </div>
               </div>
-            )}
-            {result.length > 0 && (
-              <div>
-                <h3 className="font-semibold mb-1">Result Matrix</h3>
-                <DisplayMatrix matrix={result} />
+
+              <div className="space-y-3">
+                <div className="flex space-x-2 items-center">
+                  <p> Random Value :</p>
+                  <div className="flex justify-center items-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                    <RefreshCcw size={16} />
+                  </div>
+                </div>
+                <div className="flex space-x-2 items-center">
+                  <p> Input File CSV :</p>
+                  <div className="flex  justify-center item-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                    <Upload size={16} />
+                  </div>
+                </div>
               </div>
-            )}
+            </div>
+            <InputMatrix
+              matrix={matrixA}
+              onChange={(newMatrix) => setMatrixA(newMatrix)}
+              numCols={numcolsA}
+              numRows={numrowA}
+            />
           </div>
-        )}
+
+          {/* input b */}
+
+          <div className="p-2 space-y-3">
+            <h3 className="font-bold text-xl">Matriks B :</h3>
+            <div className="flex gap-2 justify-between">
+              <div className=" space-y-3">
+                <div className="flex space-x-2 items-center">
+                  <p> Jumlah baris :</p>
+                  <div className="border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                    2
+                  </div>
+                  <div className="border-2 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]/50">
+                    3
+                  </div>
+                </div>
+                <div className="flex space-x-2 items-center">
+                  <p> Jumlah kolom :</p>
+                  <input
+                    type="number"
+                    value={numcolsB}
+                    onChange={(e) => setNumColsB(Number(e.target.value))}
+                    className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
+                  />
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex space-x-2 items-center">
+                  <p> Random Value :</p>
+                  <div className="flex justify-center items-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                    <RefreshCcw size={16} />
+                  </div>
+                </div>
+                <div className="flex space-x-2 items-center">
+                  <p> Input File CSV :</p>
+                  <div className="flex  justify-center item-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                    <Upload size={16} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <InputMatrix
+              matrix={matrixB}
+              onChange={(newMatrix) => setMatrixB(newMatrix)}
+              numCols={numcolsB}
+              numRows={numcolsA}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* result */}
+      <div className="w-full">
+        <div className="flex ">
+          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl z-10 relative top-1.25">
+            Penjumlahan
+          </div>
+          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl">
+            Pengurangan
+          </div>
+          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl">
+            Perkalian
+          </div>
+          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl">
+            Perkalian Skalar
+          </div>
+        </div>
+        <div className="flex flex-col items-start w-full space-y-4 bg-[#fae894] border-5 rounded-4xl rounded-tl-none  border-[#413014] shadow-black/30  shadow-[-8px_8px_0px_0px] p-8  text-black">
+          <h2 className="font-bold text-2xl">Result :</h2>
+        </div>
       </div>
     </div>
   );

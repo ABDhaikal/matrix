@@ -28,22 +28,21 @@ const InputMatrix: FC<InputMatrixProps> = ({ matrix, onChange, numCols }) => {
   };
 
   return (
-    <div
-      className="grid gap-1"
-      style={{ gridTemplateColumns: `repeat(${numCols}, minmax(0, 1fr))` }}
-    >
-      {matrix.map((row, i) =>
-        row.map((cell, j) => (
-          <input
-            key={`${i}-${j}`}
-            type="text"
-            inputMode="decimal"
-            value={cell}
-            onChange={(e) => handleInputChange(e.target.value, i, j)}
-            className="border p-1 w-16 "
-          />
-        )),
-      )}
+    <div className={` rounded-md border-[#413014]  overflow-scroll no-scrollbar`}>
+      {matrix.map((row, i) => (
+        <div key={i} className="flex">
+          {row.map((cell, j) => (
+            <input
+              key={`${i}-${j}`}
+              type="text"
+              inputMode="decimal"
+              value={cell}
+              onChange={(e) => handleInputChange(e.target.value, i, j)}
+              className="border p-1 text-center bg-[#dfa100]/50 w-16 border-[#413014]"
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 };
