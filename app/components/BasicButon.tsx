@@ -2,14 +2,14 @@ import { cn } from "@/lib/utils";
 import { FC } from "react";
 
 interface InputMatrixProps {
-  ClassName?: string;
+  className?: string;
   children?: React.ReactNode;
   isactive?: boolean;
-  onclsick?: () => void;
+  onclick?: () => void;
 }
 
 const BasicButon: FC<InputMatrixProps> = ({
-  ClassName,
+  className,
   children,
   isactive = false,
   onclick,
@@ -23,7 +23,7 @@ const BasicButon: FC<InputMatrixProps> = ({
           "bg-[#dfa100] hover:bg-[#dfa100]/70 cursor-pointer": !isactive,
           "bg-[#dfa100]/50 ": isactive,
         },
-        ClassName,
+        className,
       )}
     >
       {children || "BasicButon"}

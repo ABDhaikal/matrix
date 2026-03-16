@@ -17,7 +17,7 @@ const DisplayMatrix: FC<DisplayMatrixProps> = ({ matrix }) => {
           {row.map((value, colIndex) => (
             <div
               key={colIndex}
-              className="border border-white w-full aspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              className="border px-2 border-black w-full aspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
               {value}
             </div>

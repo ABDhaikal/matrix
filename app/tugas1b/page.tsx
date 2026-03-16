@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import DisplayMatrix from "../components/DisplayMatrix";
-import InputMatrix from "../components/InputMatrix";
-import Soal1b from "./components/Soal1b";
-import { RefreshCcw, Upload } from "lucide-react";
-import BasicButon from "../components/BasicButon";
 import { Matrix } from "@/types/matrix";
+import { useEffect, useState } from "react";
+import BasicButon from "../components/BasicButon";
+import InputMatrix from "../components/InputMatrix";
+import RandomButton from "../components/RandomButton";
+import UploadCSVMatrixButton from "../components/UploadCSVMatrixButton";
+import AdditionMatrix from "./components/AdditionMatrix";
+import MultiplicationMatrix from "./components/MultiplicationMatrix";
+import ScalarMultiplicationMatrix from "./components/ScalarMultiplicationMatrix";
+import Soal1b from "./components/Soal1b";
+import SubtractionMatrix from "./components/SubtractionMatrix";
+
+type OperationType =
+  | "penjumlahan"
+  | "pengurangan"
+  | "perkalian"
+  | "perkalianSkalar";
 
 const Tugas1bpage = () => {
   const [numrowA, setNumRowA] = useState(3);
@@ -20,27 +30,83 @@ const Tugas1bpage = () => {
     Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
   );
   const [scalarInput, setScalarInput] = useState("1");
-  const [processState, setProcessState] = useState("");
-  const [result, setResult] = useState<Matrix>([]);
-  const [procesResult, setProcesResult] = useState<Matrix>([]);
-
-  const toNumber = (value: number | string) => {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : 0;
-  };
+  const [selectedOperation, setSelectedOperation] =
+    useState<OperationType>("penjumlahan");
+  const [shouldProcess, setShouldProcess] = useState(false);
 
   useEffect(() => {
     setMatrixA(Array.from({ length: numrowA }, () => Array(numcolsA).fill("")));
-    setMatrixB(
-      Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
-    );
-  }, [numrowA, numcolsA]);
+    if (selectedOperation !== "perkalianSkalar") {
+      setMatrixB(
+        Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
+      );
+    }
+    setShouldProcess(false); // Reset when inputs change
+  }, [numrowA, numcolsA, numcolsB]);
 
-  useEffect(() => {
-    setMatrixB(
-      Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
-    );
-  }, [numcolsA, numcolsB]);
+  const handleProcess = () => {
+    // Validate dimensions
+    if (numrowA <= 0 || numcolsA <= 0) {
+      alert("Ukuran Matriks A harus lebih dari 0");
+      return;
+    }
+    if (
+      selectedOperation !== "perkalianSkalar" &&
+      (numcolsB <= 0 || numcolsA <= 0)
+    ) {
+      alert("Ukuran Matriks B harus lebih dari 0");
+      return;
+    }
+    setShouldProcess(true);
+  };
+
+  const renderOperationComponent = () => {
+    if (!shouldProcess)
+      return (
+        <div className="flex items-center justify-center w-full h-64 bg-[#fae894] border-5 rounded-4xl rounded-tl-none  border-[#413014] shadow-black/30  shadow-[-8px_8px_0px_0px] p-8  text-black">
+          <p className="text-xl font-bold">
+            Klik "Process" untuk melihat hasil
+          </p>
+        </div>
+      );
+
+    switch (selectedOperation) {
+      case "penjumlahan":
+        return (
+          <AdditionMatrix
+            matrixA={matrixA}
+            matrixB={matrixB}
+            shouldProcess={shouldProcess}
+          />
+        );
+      case "pengurangan":
+        return (
+          <SubtractionMatrix
+            matrixA={matrixA}
+            matrixB={matrixB}
+            shouldProcess={shouldProcess}
+          />
+        );
+      case "perkalian":
+        return (
+          <MultiplicationMatrix
+            matrixA={matrixA}
+            matrixB={matrixB}
+            shouldProcess={shouldProcess}
+          />
+        );
+      case "perkalianSkalar":
+        return (
+          <ScalarMultiplicationMatrix
+            matrixA={matrixA}
+            scalar={scalarInput}
+            shouldProcess={shouldProcess}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="container flex items-center justify-center pt-2 flex-col space-y-6 mx-auto p-5">
@@ -60,34 +126,47 @@ const Tugas1bpage = () => {
                   <p> Jumlah Baris :</p>
                   <input
                     type="number"
+                    min={1}
                     value={numrowA}
-                    onChange={(e) => setNumRowA(Number(e.target.value))}
+                    onChange={(e) => setNumRowA(parseInt(e.target.value))}
                     className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
                   />
                 </div>
                 <div className="flex space-x-2 items-center">
                   <p> Jumlah kolom :</p>
-                  <div className="border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
-                    2
-                  </div>
-                  <div className="border-2 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]/50">
-                    3
-                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    value={numcolsA}
+                    onChange={(e) => setNumColsA(parseInt(e.target.value))}
+                    className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
+                  />
                 </div>
               </div>
 
               <div className="space-y-3">
                 <div className="flex space-x-2 items-center">
                   <p> Random Value :</p>
-                  <div className="flex justify-center items-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
-                    <RefreshCcw size={16} />
-                  </div>
+                  <RandomButton
+                    sizeCol={numcolsA}
+                    sizeRow={numrowA}
+                    onMatrixGenerated={(matrix) => setMatrixA(matrix)}
+                    onClick={() => {}}
+                  />
                 </div>
                 <div className="flex space-x-2 items-center">
                   <p> Input File CSV :</p>
-                  <div className="flex  justify-center item-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
-                    <Upload size={16} />
-                  </div>
+                  <UploadCSVMatrixButton
+                    onMatrixInput={(matrix) => {
+                      setMatrixA(matrix);
+                      setNumRowA(matrix.length);
+                      setNumColsA(matrix[0]?.length || 0);
+                    }}
+                    sizeCol={numcolsA}
+                    sizeRow={numrowA}
+                    canChangeSize={true}
+                    mustSquare={false}
+                  />
                 </div>
               </div>
             </div>
@@ -100,75 +179,120 @@ const Tugas1bpage = () => {
           </div>
 
           {/* input b */}
-
-          <div className="p-2 space-y-3">
-            <h3 className="font-bold text-xl">Matriks B :</h3>
-            <div className="flex gap-2 justify-between">
-              <div className=" space-y-3">
-                <div className="flex space-x-2 items-center">
-                  <p> Jumlah baris :</p>
-                  <BasicButon>hello</BasicButon>
-                  <div className="border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
-                    2
+          {selectedOperation !== "perkalianSkalar" ? (
+            <div className="p-2 space-y-3">
+              <h3 className="font-bold text-xl">Matriks B :</h3>
+              <div className="flex gap-2 justify-between">
+                <div className=" space-y-3">
+                  <div className="flex space-x-2 items-center">
+                    <p> Jumlah baris :</p>
+                    <div className="border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
+                      {numcolsA}
+                    </div>
                   </div>
-                  <div className="border-2 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]/50">
-                    3
+                  <div className="flex space-x-2 items-center">
+                    <p> Jumlah kolom :</p>
+                    <input
+                      type="number"
+                      value={numcolsB}
+                      min={1}
+                      onChange={(e) => setNumColsB(parseInt(e.target.value))}
+                      className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
+                    />
                   </div>
                 </div>
-                <div className="flex space-x-2 items-center">
-                  <p> Jumlah kolom :</p>
-                  <input
-                    type="number"
-                    value={numcolsB}
-                    onChange={(e) => setNumColsB(Number(e.target.value))}
-                    className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
-                  />
+                <div className="space-y-3">
+                  <div className="flex space-x-2 items-center">
+                    <p> Random Value :</p>
+                    <RandomButton
+                      sizeCol={numcolsB}
+                      sizeRow={numcolsA}
+                      onMatrixGenerated={(matrix) => setMatrixB(matrix)}
+                    />
+                  </div>
+                  <div className="flex space-x-2 items-center">
+                    <p> Input File CSV :</p>
+                    <UploadCSVMatrixButton
+                      onMatrixInput={(matrix) => {
+                        setMatrixB(matrix);
+                        setNumColsB(matrix[0]?.length || 0);
+                      }}
+                      sizeCol={numcolsB}
+                      sizeRow={numcolsA}
+                      canChangeSize={false}
+                      mustSquare={false}
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="space-y-3">
-                <div className="flex space-x-2 items-center">
-                  <p> Random Value :</p>
-                  <div className="flex justify-center items-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
-                    <RefreshCcw size={16} />
-                  </div>
-                </div>
-                <div className="flex space-x-2 items-center">
-                  <p> Input File CSV :</p>
-                  <div className="flex  justify-center item-center border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
-                    <Upload size={16} />
-                  </div>
-                </div>
-              </div>
+              <InputMatrix
+                matrix={matrixB}
+                onChange={(newMatrix) => setMatrixB(newMatrix)}
+                numCols={numcolsB}
+                numRows={numcolsA}
+              />
             </div>
-            <InputMatrix
-              matrix={matrixB}
-              onChange={(newMatrix) => setMatrixB(newMatrix)}
-              numCols={numcolsB}
-              numRows={numcolsA}
-            />
-          </div>
+          ) : (
+            <div className="p-2 space-y-3">
+              <h3 className="font-bold text-xl">Scalar :</h3>
+              <input
+                type="number"
+                value={scalarInput}
+                onChange={(e) => setScalarInput(e.target.value)}
+                className="bg-[#dfa100]/50   [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] border-2 border-[#413014] rounded-md p-1 w-24 text-center"
+              />
+            </div>
+          )}
+        </div>
+        <div className="flex w-full items-center justify-center">
+          <BasicButon onclick={handleProcess} className="text-xl w-fit">
+            Process
+          </BasicButon>
         </div>
       </div>
 
       {/* result */}
+      {/* {renderOperationComponent()} */}
       <div className="w-full">
         <div className="flex ">
-          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl z-10 relative top-1.25">
+          <button
+            onClick={() => {
+              setSelectedOperation("penjumlahan");
+              setShouldProcess(false);
+            }}
+            className={`bg-[#fae894] hover:cursor-pointer border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl z-10 relative ${selectedOperation === "penjumlahan" ? "top-1.25" : ""}`}
+          >
             Penjumlahan
-          </div>
-          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl">
+          </button>
+          <button
+            onClick={() => {
+              setSelectedOperation("pengurangan");
+              setShouldProcess(false);
+            }}
+            className={`bg-[#fae894] hover:cursor-pointer border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl z-10 relative ${selectedOperation === "pengurangan" ? "top-1.25" : ""}`}
+          >
             Pengurangan
-          </div>
-          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl">
+          </button>
+          <button
+            onClick={() => {
+              setSelectedOperation("perkalian");
+              setShouldProcess(false);
+            }}
+            className={`bg-[#fae894] hover:cursor-pointer border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl z-10 relative ${selectedOperation === "perkalian" ? "top-1.25" : ""}`}
+          >
             Perkalian
-          </div>
-          <div className="bg-[#fae894] border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl">
+          </button>
+          <button
+            onClick={() => {
+              setSelectedOperation("perkalianSkalar");
+              setShouldProcess(false);
+            }}
+            className={`bg-[#fae894] hover:cursor-pointer border-5 border-[#413014] p-4 text-black border-b-0 rounded-t-2xl z-10 relative ${selectedOperation === "perkalianSkalar" ? "top-1.25" : ""}`}
+          >
             Perkalian Skalar
-          </div>
+          </button>
         </div>
-        <div className="flex flex-col items-start w-full space-y-4 bg-[#fae894] border-5 rounded-4xl rounded-tl-none  border-[#413014] shadow-black/30  shadow-[-8px_8px_0px_0px] p-8  text-black">
-          <h2 className="font-bold text-2xl">Result :</h2>
-        </div>
+        {renderOperationComponent()}
       </div>
     </div>
   );

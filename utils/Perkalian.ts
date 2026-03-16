@@ -5,8 +5,8 @@ export const perkalian = (A: Matrix, B: Matrix): MatrixResult => {
     .fill(0)
     .map(() => Array(B[0].length).fill(0));
   const process: Matrix = Array(A.length)
-    .fill(0)
-    .map(() => Array(B[0].length).fill(0));
+    .fill("")
+    .map(() => Array(B[0].length).fill(""));
   const numRowsA = A.length;
   const numColsA = A[0].length;
   const numRowsB = B.length;
@@ -31,7 +31,7 @@ export const perkalian = (A: Matrix, B: Matrix): MatrixResult => {
     for (let j = 0; j < numColsB; j += 1) {
       for (let k = 0; k < numColsA; k += 1) {
         process[i][j] +=
-          `${A[i][k]} × ${B[k][j]}${k < numColsA - 1 ? " + " : ""}`;
+          `(${A[i][k]} × ${B[k][j]}) ${k < numColsA - 1 ? " + " : ""}`;
       }
     }
   }

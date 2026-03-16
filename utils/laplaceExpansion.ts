@@ -1,6 +1,6 @@
 import { Matrix } from "@/types/matrix";
 
-interface LaplaceExpansionResult {
+export interface LaplaceExpansionResult {
   mainMatrix: Matrix;
   multiplicativeFactors: number[] | null;
   subMatrices: Matrix[] | null;
@@ -23,7 +23,7 @@ export const laplaceExpansion = (matrix: Matrix): LaplaceExpansionResult => {
       subresults: [],
       determinant: 0,
       determinantCalculation: "",
-      error: "Matrix must be square",
+      error: "Matrix harus berbentuk kotak",
     };
   }
 
