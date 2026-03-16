@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import DisplayMatrix from "../components/DisplayMatrix";
 import InputMatrix from "../components/InputMatrix";
-import InputRow from "./components/InputRow";
 import Soal1b from "./components/Soal1b";
 import { RefreshCcw, Upload } from "lucide-react";
-
-type Matrix = Array<Array<number | string>>;
+import BasicButon from "../components/BasicButon";
+import { Matrix } from "@/types/matrix";
 
 const Tugas1bpage = () => {
   const [numrowA, setNumRowA] = useState(3);
@@ -198,6 +197,7 @@ const Tugas1bpage = () => {
               <div className=" space-y-3">
                 <div className="flex space-x-2 items-center">
                   <p> Jumlah baris :</p>
+                  <BasicButon>hello</BasicButon>
                   <div className="border-3 border-[#413014] rounded-md  p-1 w-24 text-center bg-[#dfa100]">
                     2
                   </div>

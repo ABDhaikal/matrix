@@ -28,7 +28,7 @@ const InputMatrix: FC<InputMatrixProps> = ({ matrix, onChange, numCols }) => {
   };
 
   return (
-    <div className={` rounded-md border-[#413014]  overflow-scroll no-scrollbar`}>
+    <div className={` border-[#413014]  overflow-scroll no-scrollbar my-4`}>
       {matrix.map((row, i) => (
         <div key={i} className="flex">
           {row.map((cell, j) => (
