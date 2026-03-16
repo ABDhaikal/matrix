@@ -7,6 +7,7 @@ import UploadCSVMatrixButton from "../components/UploadCSVMatrixButton";
 import Soal1c from "./components/Soal1c";
 import BasicButon from "../components/BasicButon";
 import { LaplaceExpansionResult } from "@/utils/laplaceExpansion";
+import DisplaySubProcess from "./components/DisplaySubProcess";
 
 const Tugas1c = () => {
   const [dimension, setDimension] = useState(3);
@@ -96,7 +97,7 @@ const Tugas1c = () => {
       </div>
 
       {/* display hasil */}
-      <div></div>
+      <DisplaySubProcess />
     </main>
   );
 };
