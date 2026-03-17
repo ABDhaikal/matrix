@@ -6,8 +6,9 @@ import RandomButton from "../components/RandomButton";
 import UploadCSVMatrixButton from "../components/UploadCSVMatrixButton";
 import Soal1c from "./components/Soal1c";
 import BasicButon from "../components/BasicButon";
-import { LaplaceExpansionResult } from "@/utils/laplaceExpansion";
-import DisplaySubProcess from "./components/DisplaySubProcess";
+import { LaplaceExpansionResult, laplaceExpansion } from "@/utils/laplaceExpansion";
+import DisplayProcess from "./components/DisplayProcess";
+import { Matrix } from "@/types/matrix";
 
 const Tugas1c = () => {
   const [dimension, setDimension] = useState(3);
@@ -92,12 +93,22 @@ const Tugas1c = () => {
         />
 
         <div className="flex w-full items-center justify-center">
-          <BasicButon>Submit</BasicButon>
+          <BasicButon
+            onclick={() => {
+              const res = laplaceExpansion(matrix as Matrix);
+              if (res.error) {
+                alert(res.error);
+              }
+              setResult(res);
+            }}
+          >
+            Submit
+          </BasicButon>
         </div>
       </div>
 
       {/* display hasil */}
-      <DisplaySubProcess />
+      <DisplayProcess result={result} />
     </main>
   );
 };

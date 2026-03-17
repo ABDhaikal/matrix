@@ -27,12 +27,27 @@ export const laplaceExpansion = (matrix: Matrix): LaplaceExpansionResult => {
     };
   }
 
+  // case 1x1 matrix
+  if (colLength === 1) {
+    const determinant = Number(matrix[0][0]);
+    const determinantCalculation = `${matrix[0][0]} = ${determinant}`;
+    return {
+      mainMatrix: matrix,
+      multiplicativeFactors: null,
+      subMatrices: null,
+      subresults: null,
+      determinant,
+      determinantCalculation,
+      error: null,
+    };
+  }
+
   // base case for 2x2 matrix
   if (colLength === 2) {
     const determinant =
       Number(matrix[0][0]) * Number(matrix[1][1]) -
       Number(matrix[0][1]) * Number(matrix[1][0]);
-    const determinantCalculation = `${matrix[0][0]} × ${matrix[1][1]} - ${matrix[0][1]} × ${matrix[1][0]} = ${determinant}`;
+    const determinantCalculation = `(${matrix[0][0]} × ${matrix[1][1]}) - (${matrix[0][1]} × ${matrix[1][0]}) = ${determinant}`;
     return {
       mainMatrix: matrix,
       multiplicativeFactors: null,
@@ -75,12 +90,12 @@ export const laplaceExpansion = (matrix: Matrix): LaplaceExpansionResult => {
   for (let i = 0; i < multiplicativeFactors.length; i++) {
     determinant += multiplicativeFactors[i] * subresults[i].determinant;
     if (i == 0) {
-      determinantCalculation += `${multiplicativeFactors[i]} × (${subresults[i].determinant})`;
+      determinantCalculation += `(${multiplicativeFactors[i]} × (${subresults[i].determinant}))`;
     } else {
       if (multiplicativeFactors[i] >= 0) {
-        determinantCalculation += ` + (${multiplicativeFactors[i]} × ${subresults[i].determinant})`;
+        determinantCalculation += ` + (${multiplicativeFactors[i]} × (${subresults[i].determinant}))`;
       } else {
-        determinantCalculation += ` - (${Math.abs(multiplicativeFactors[i])} × ${subresults[i].determinant} )`;
+        determinantCalculation += ` - (${Math.abs(multiplicativeFactors[i])} × (${subresults[i].determinant}))`;
       }
     }
   }
