@@ -1,12 +1,10 @@
 
-
-
-interface basicDeterminantOutput {
+export interface basicDeterminantOutput {
     result: number;
     error : boolean;
 }
 
-const basicDeterminant = (matrix: number[][]): basicDeterminantOutput => {
+export const basicDeterminant = (matrix: number[][]): basicDeterminantOutput => {
     if (matrix.length !== matrix[0].length) {
         return { result: 0, error: true };
     }

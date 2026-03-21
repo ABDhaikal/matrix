@@ -9,11 +9,11 @@ import { FC } from "react";
 
 interface InputPersamaanProps {
   dimension: number;
-  inputMatrix: Number[][];
-  outputMatrix: Number[][];
+  inputMatrix: (number | string)[][];
+  outputMatrix: (number | string)[][];
   onChangeDimension: (newDimension: number) => void;
-  onChangeMatrix: (newMatrix: Number[][]) => void;
-  onChangeOutputMatrix: (newMatrix: Number[][]) => void;
+  onChangeMatrix: (newMatrix: (number | string)[][]) => void;
+  onChangeOutputMatrix: (newMatrix: (number | string)[][]) => void;
   handleSubmit: () => void;
   className?: string;
 }
@@ -54,11 +54,11 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
         <RandomButton
           sizeCol={dimension}
           sizeRow={dimension}
-          onMatrixGenerated={(gen) => onChangeMatrix(gen as Number[][])}
+          onMatrixGenerated={(gen) => onChangeMatrix(gen as (number | string)[][])}
           sizeColOutput={1}
           sizeRowOutput={dimension}
           onOutputMatrixGenerated={(gen) =>
-            onChangeOutputMatrix(gen as Number[][])
+            onChangeOutputMatrix(gen as (number | string)[][])
           }
         />
       </div>
@@ -67,7 +67,7 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
         <p> Input File CSV :</p>
         <UploadCSVMatrixButton
           onMatrixInput={(matrix) => {
-            onChangeMatrix(matrix as Number[][]);
+            onChangeMatrix(matrix as (number | string)[][]);
           }}
           sizeCol={dimension}
           sizeRow={dimension}

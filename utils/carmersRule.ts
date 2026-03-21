@@ -1,9 +1,11 @@
-interface carmersRulesInput {
+import { basicDeterminant } from "@/utils/basicDeterminant";
+
+export interface carmersRulesInput {
   coefficients: number[][];
   constants: number[];
 }
 
-interface carmerRulesResult {
+export interface carmerRulesResult {
   numerators: number[][][];
   numeratorDeterminants: number[];
   denuminator: number[][];
@@ -28,9 +30,10 @@ export const carmersRules = (input: carmersRulesInput): carmerRulesResult => {
     numerators.push(_numerator);
     numeratorDeterminants.push(basicDeterminant(_numerator).result);
   }
-  const solutions = numeratorDeterminants.map(
-    (det) => det / denumeratorDeterminant,
-  );
+  const solutions =
+    denumeratorDeterminant === 0
+      ? numeratorDeterminants.map(() => Number.NaN)
+      : numeratorDeterminants.map((det) => det / denumeratorDeterminant);
 
   //   identifikasi solusi unik, tak hingga, atau tidak ada solusi
   let details = "";
