@@ -6,31 +6,44 @@ import { generateRandomMatrix } from "@/utils/randomingMatrix";
 import { cn } from "@/lib/utils";
 
 interface RandomButtonProps {
-  onClick?: () => void;
   children?: React.ReactNode;
   sizeCol: number;
   sizeRow: number;
   onMatrixGenerated?: (matrix: Matrix) => void;
+  sizeColOutput?: number;
+  sizeRowOutput?: number;
+  onOutputMatrixGenerated?: (matrix: Matrix) => void;
   className?: string;
 }
 
 const RandomButton: FC<RandomButtonProps> = ({
-  onClick,
   children,
   sizeCol,
   sizeRow,
   onMatrixGenerated,
+  sizeColOutput,
+  sizeRowOutput,
+  onOutputMatrixGenerated,
   className,
 }) => {
   const handleClick = () => {
-    onClick?.();
     if (onMatrixGenerated) {
       const randomMatrix = generateRandomMatrix(sizeRow, sizeCol);
       onMatrixGenerated(randomMatrix);
     }
+    if (onOutputMatrixGenerated && sizeColOutput && sizeRowOutput) {
+      const randomOutputMatrix = generateRandomMatrix(
+        sizeRowOutput,
+        sizeColOutput,
+      );
+      onOutputMatrixGenerated(randomOutputMatrix);
+    }
   };
   return (
-    <BasicButon onclick={handleClick} className={cn("w-24 flex items-center justify-center", className)}>
+    <BasicButon
+      onclick={handleClick}
+      className={cn("w-24 flex items-center justify-center", className)}
+    >
       {children || <RefreshCcw size={16} />}
     </BasicButon>
   );

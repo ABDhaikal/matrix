@@ -83,8 +83,8 @@ export const GaussJordan = (
     };
     for (let j = i; j < numRows; j++) {
       if (i !== j && coef[i][j] !== 0) {
-        const multiplierA = -Number(coef[i][j]) / Number(coef[i][i]);
-        const multiplierB = 1;
+        const multiplierA = Number(coef[i][j]);
+        const multiplierB = -Number(coef[i][i]);
         coef[i] = rowElimination(coef[i], coef[j], multiplierA, multiplierB);
         constant[i] = rowElimination(
           constant[i],
@@ -114,8 +114,8 @@ export const GaussJordan = (
     };
     for (let j = 0; j < i; j++) {
       if (coef[j][i] !== 0) {
-        const multiplierA = -Number(coef[j][i]) / Number(coef[i][i]);
-        const multiplierB = 1;
+        const multiplierA = Number(coef[j][i]);
+        const multiplierB = -Number(coef[i][i]);
         coef[j] = rowElimination(coef[j], coef[i], multiplierA, multiplierB);
         constant[j] = rowElimination(
           constant[j],

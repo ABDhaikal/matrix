@@ -1,13 +1,15 @@
+import { cn } from "@/lib/utils";
 import { FC } from "react";
 
 interface DisplayMatrixProps {
   matrix: any[][];
+  className?: string;
 }
 
-const DisplayMatrix: FC<DisplayMatrixProps> = ({ matrix }) => {
+const DisplayMatrix: FC<DisplayMatrixProps> = ({ matrix, className }) => {
   const numCols = matrix[0]?.length || 0; // Jumlah kolom berdasarkan baris pertama
   return (
-    <div className="max-w-75">
+    <div className={cn("max-w-75", className)}>
       {matrix.map((row, rowIndex) => (
         <div
           key={rowIndex}
