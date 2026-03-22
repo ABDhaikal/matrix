@@ -4,16 +4,15 @@ import InputMatrix from "@/app/components/InputMatrix";
 import RandomButton from "@/app/components/RandomButton";
 import UploadCSVMatrixButton from "@/app/components/UploadCSVMatrixButton";
 import { cn } from "@/lib/utils";
-import { generateRandomMatrix } from "@/utils/randomingMatrix";
 import { FC } from "react";
 
 interface InputPersamaanProps {
   dimension: number;
-  inputMatrix: (number | string)[][];
-  outputMatrix: (number | string)[][];
+  inputMatrix: number[][];
+  outputMatrix: number[][];
   onChangeDimension: (newDimension: number) => void;
-  onChangeMatrix: (newMatrix: (number | string)[][]) => void;
-  onChangeOutputMatrix: (newMatrix: (number | string)[][]) => void;
+  onChangeMatrix: (newMatrix: number[][]) => void;
+  onChangeOutputMatrix: (newMatrix: number[][]) => void;
   handleSubmit: () => void;
   className?: string;
 }
@@ -54,11 +53,11 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
         <RandomButton
           sizeCol={dimension}
           sizeRow={dimension}
-          onMatrixGenerated={(gen) => onChangeMatrix(gen as (number | string)[][])}
+          onMatrixGenerated={(gen) => onChangeMatrix(gen as number[][])}
           sizeColOutput={1}
           sizeRowOutput={dimension}
           onOutputMatrixGenerated={(gen) =>
-            onChangeOutputMatrix(gen as (number | string)[][])
+            onChangeOutputMatrix(gen as number[][])
           }
         />
       </div>
@@ -67,7 +66,7 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
         <p> Input File CSV :</p>
         <UploadCSVMatrixButton
           onMatrixInput={(matrix) => {
-            onChangeMatrix(matrix as (number | string)[][]);
+            onChangeMatrix(matrix as number[][]);
           }}
           sizeCol={dimension}
           sizeRow={dimension}

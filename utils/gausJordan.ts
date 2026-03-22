@@ -1,13 +1,13 @@
 import { Matrix } from "@/types/matrix";
 
-interface GaussJordanProcess {
+export interface GaussJordanProcess {
   step: string;
   subProcess: string[];
   stepMatrix: Matrix;
   subResult: Matrix;
 }
 
-interface GaussJordanResult {
+export interface GaussJordanResult {
   result: Matrix;
   process: GaussJordanProcess[];
   error: string | null;
@@ -41,13 +41,13 @@ const rowElimination = (
 };
 
 export const GaussJordan = (
-  coef: number[][],
-  constant: number[][],
+  inputM: number[][],
+  OutputM: number[][],
 ): GaussJordanResult => {
   const GaussJordanProcesses: GaussJordanProcess[] = [];
   // validate if its a square matrix
-  const numRows = coef.length;
-  const numCols = coef[0].length;
+  const numRows = inputM.length;
+  const numCols = inputM[0].length;
   if (numRows !== numCols) {
     return {
       result: [],
@@ -56,13 +56,15 @@ export const GaussJordan = (
     };
   }
   //   validate result matrix
-  const numRowsResult = constant.length;
-  const numColsResult = constant[0].length;
+  const numRowsResult = OutputM.length;
+  const numColsResult = OutputM[0].length;
   if (numColsResult !== 1) {
     return {
       result: [],
       process: [],
-      error: "Result matrix must have 1 column",
+      error:
+        "Result matrix must have 1 column" +
+        ` (found ${numColsResult} columns)`,
     };
   }
   if (numRowsResult !== numRows) {
@@ -73,7 +75,7 @@ export const GaussJordan = (
         "Result matrix must have the same number of rows as the input matrix",
     };
   }
-  validateDiagonal(coef, numCols);
+  validateDiagonal(inputM, numCols);
   for (let i = 0; i < numCols; i++) {
     const GJprocess: GaussJordanProcess = {
       step: `Menghilangkan nilai kolom ke ${i + 1} menjadi 0 dari baris ${i + 1} ke bawah`,
@@ -82,13 +84,18 @@ export const GaussJordan = (
       subResult: [],
     };
     for (let j = i; j < numRows; j++) {
-      if (i !== j && coef[i][j] !== 0) {
-        const multiplierA = Number(coef[i][j]);
-        const multiplierB = -Number(coef[i][i]);
-        coef[i] = rowElimination(coef[i], coef[j], multiplierA, multiplierB);
-        constant[i] = rowElimination(
-          constant[i],
-          constant[j],
+      if (i !== j && inputM[i][j] !== 0) {
+        const multiplierA = Number(inputM[i][j]);
+        const multiplierB = -Number(inputM[i][i]);
+        inputM[i] = rowElimination(
+          inputM[i],
+          inputM[j],
+          multiplierA,
+          multiplierB,
+        );
+        OutputM[i] = rowElimination(
+          OutputM[i],
+          OutputM[j],
           multiplierA,
           multiplierB,
         );
@@ -99,8 +106,8 @@ export const GaussJordan = (
         GJprocess.subProcess.push(` `);
       }
     }
-    GJprocess.stepMatrix = coef.map((row) => [...row]);
-    GJprocess.subResult = constant.map((row) => [...row]);
+    GJprocess.stepMatrix = inputM.map((row) => [...row]);
+    GJprocess.subResult = OutputM.map((row) => [...row]);
     GaussJordanProcesses.push(GJprocess);
   }
 
@@ -113,13 +120,18 @@ export const GaussJordan = (
       subResult: [],
     };
     for (let j = 0; j < i; j++) {
-      if (coef[j][i] !== 0) {
-        const multiplierA = Number(coef[j][i]);
-        const multiplierB = -Number(coef[i][i]);
-        coef[j] = rowElimination(coef[j], coef[i], multiplierA, multiplierB);
-        constant[j] = rowElimination(
-          constant[j],
-          constant[i],
+      if (inputM[j][i] !== 0) {
+        const multiplierA = Number(inputM[j][i]);
+        const multiplierB = -Number(inputM[i][i]);
+        inputM[j] = rowElimination(
+          inputM[j],
+          inputM[i],
+          multiplierA,
+          multiplierB,
+        );
+        OutputM[j] = rowElimination(
+          OutputM[j],
+          OutputM[i],
           multiplierA,
           multiplierB,
         );
@@ -130,13 +142,13 @@ export const GaussJordan = (
         GJprocess.subProcess.push(` `);
       }
     }
-    GJprocess.stepMatrix = coef.map((row) => [...row]);
-    GJprocess.subResult = constant.map((row) => [...row]);
+    GJprocess.stepMatrix = inputM.map((row) => [...row]);
+    GJprocess.subResult = OutputM.map((row) => [...row]);
     GaussJordanProcesses.push(GJprocess);
   }
 
   return {
-    result: constant,
+    result: OutputM,
     process: GaussJordanProcesses,
     error: null,
   };

@@ -7,19 +7,20 @@ interface DisplayMatrixProps {
 }
 
 const DisplayMatrix: FC<DisplayMatrixProps> = ({ matrix, className }) => {
-  const numCols = matrix[0]?.length || 0; // Jumlah kolom berdasarkan baris pertama
+  // const numCols = matrix[0]?.length || 0; // Jumlah kolom berdasarkan baris pertama
   return (
-    <div className={cn("max-w-75", className)}>
+    <div
+      className={cn(
+        "min-w-30 border-l-2 border-r-2 border-black rounded-xl relative",
+        className,
+      )}
+    >
       {matrix.map((row, rowIndex) => (
-        <div
-          key={rowIndex}
-          className="grid"
-          style={{ gridTemplateColumns: `repeat(${numCols}, minmax(0, 1fr))` }}
-        >
+        <div key={rowIndex} className="grid grid-flow-col ">
           {row.map((value, colIndex) => (
             <div
               key={colIndex}
-              className="border px-2 border-black w-full aspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              className=" px-4  min-w-10 flex aspect-square text-center  items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
               {value}
             </div>

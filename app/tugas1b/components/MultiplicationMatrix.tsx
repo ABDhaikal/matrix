@@ -38,14 +38,18 @@ const MultiplicationMatrix: FC<MultiplicationMatrixProps> = ({
   }, [matrixA, matrixB, shouldProcess]);
 
   return (
-    <div className="flex flex-col items-start w-full space-y-4 bg-[#fae894] border-5 rounded-4xl rounded-tl-none  border-[#413014] shadow-black/30  shadow-[-8px_8px_0px_0px] p-8  text-black">
+    <div className="flex flex-col overflow-scroll no-scrollbar items-start w-full space-y-4 bg-[#fae894] border-5 rounded-4xl rounded-tl-none  border-[#413014] shadow-black/30  shadow-[-8px_8px_0px_0px] p-8  text-black">
       <h2 className="font-bold text-2xl">Result Perkalian:</h2>
       {error && <p className="text-red-500">{error}</p>}
       {!error && (
         <div className="flex flex-col space-y-4">
-          <DisplayMatrix matrix={result} />
+          <div className="pl-6 w-fit">
+            <DisplayMatrix matrix={result} />
+          </div>
           <h3 className="font-bold text-xl">Proses:</h3>
+          <div className=" flex">
           <DisplayMatrix matrix={procesResult} />
+          </div>
         </div>
       )}
     </div>

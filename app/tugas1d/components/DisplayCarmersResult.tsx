@@ -15,7 +15,7 @@ const DisplayCarmersResult: FC<DisplayCarmersResultProps> = ({ result }) => {
     <section className="flex flex-col items-start w-full space-y-4 bg-[#fae894] border-5 rounded-4xl border-[#413014] shadow-black/30 shadow-[-8px_8px_0px_0px] p-8 text-black">
       <h2 className="font-bold text-2xl">Hasil Cramer:</h2>
 
-      <div className="space-y-1">
+      <div className="space-y-1 flex flex-col">
         <p className="text-lg font-semibold">Matriks koefisien A:</p>
         <DisplayMatrix matrix={result.denuminator} />
       </div>
@@ -31,23 +31,26 @@ const DisplayCarmersResult: FC<DisplayCarmersResultProps> = ({ result }) => {
         {result.numerators.map((numerator, i) => (
           <details
             key={i}
-            className="w-full rounded-xl border-2 border-[#413014] bg-[#dfa100]/25 open:bg-[#dfa100]/35"
+            className="flex  flex-col w-full rounded-xl border-2 border-[#413014] bg-[#dfa100]/25 open:bg-[#dfa100]/35"
           >
-            <summary className="cursor-pointer p-3 font-semibold justify-between flex items-center">
+            <summary className="cursor-pointer p-3 font-semibold justify-between flex items-center space-y-2">
               Variabel {variableNames?.[i] ?? `x${i + 1}`} , det(A{i + 1}) ={" "}
               {result.numeratorDeterminants[i]}
               {result.denumeratorDeterminant !== 0 && (
                 <span className="font-mono">
-                  {" "}{variableNames?.[i] ?? `x${i + 1}`} = {result.solutions[i]}
+                  {" "}
+                  {variableNames?.[i] ?? `x${i + 1}`} = {result.solutions[i]}
                 </span>
               )}
             </summary>
 
             <div className="px-3 pb-3 space-y-3">
-              <div>
-                <div className="space-y-1">
+              <div className="space-y-2">
+                <div className="space-y-1 flex gap-2 flex-col">
                   <p className="font-semibold">Matriks A{i + 1}:</p>
-                  <DisplayMatrix matrix={numerator} />
+                  <div className="w-fit">
+                    <DisplayMatrix matrix={numerator} />
+                  </div>
                 </div>
 
                 <div className="space-y-1">

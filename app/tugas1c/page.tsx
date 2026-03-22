@@ -6,7 +6,10 @@ import RandomButton from "../components/RandomButton";
 import UploadCSVMatrixButton from "../components/UploadCSVMatrixButton";
 import Soal1c from "./components/Soal1c";
 import BasicButon from "../components/BasicButon";
-import { LaplaceExpansionResult, laplaceExpansion } from "@/utils/laplaceExpansion";
+import {
+  LaplaceExpansionResult,
+  laplaceExpansion,
+} from "@/utils/laplaceExpansion";
 import DisplayProcess from "./components/DisplayProcess";
 import { Matrix } from "@/types/matrix";
 
@@ -65,7 +68,6 @@ const Tugas1c = () => {
             sizeCol={dimension}
             sizeRow={dimension}
             onMatrixGenerated={(gen) => setMatrix(gen as Number[][])}
-            onClick={() => {}}
           />
         </div>
 

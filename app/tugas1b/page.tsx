@@ -1,6 +1,5 @@
 "use client";
 
-import { Matrix } from "@/types/matrix";
 import { useEffect, useState } from "react";
 import BasicButon from "../components/BasicButon";
 import InputMatrix from "../components/InputMatrix";
@@ -22,12 +21,12 @@ const Tugas1bpage = () => {
   const [numrowA, setNumRowA] = useState(3);
   const [numcolsA, setNumColsA] = useState(3);
   const [numcolsB, setNumColsB] = useState(3);
-  const [matrixA, setMatrixA] = useState<Matrix>(
-    Array.from({ length: numrowA }, () => Array(numcolsA).fill("")),
+  const [matrixA, setMatrixA] = useState<number[][]>(
+    Array.from({ length: numrowA }, () => Array(numcolsA).fill(0)),
   );
 
-  const [matrixB, setMatrixB] = useState<Matrix>(
-    Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
+  const [matrixB, setMatrixB] = useState<number[][]>(
+    Array.from({ length: numcolsA }, () => Array(numcolsB).fill(0)),
   );
   const [scalarInput, setScalarInput] = useState("1");
   const [selectedOperation, setSelectedOperation] =
@@ -35,28 +34,16 @@ const Tugas1bpage = () => {
   const [shouldProcess, setShouldProcess] = useState(false);
 
   useEffect(() => {
-    setMatrixA(Array.from({ length: numrowA }, () => Array(numcolsA).fill("")));
+    setMatrixA(Array.from({ length: numrowA }, () => Array(numcolsA).fill(0)));
     if (selectedOperation !== "perkalianSkalar") {
       setMatrixB(
-        Array.from({ length: numcolsA }, () => Array(numcolsB).fill("")),
+        Array.from({ length: numcolsA }, () => Array(numcolsB).fill(0)),
       );
     }
     setShouldProcess(false); // Reset when inputs change
   }, [numrowA, numcolsA, numcolsB]);
 
   const handleProcess = () => {
-    // Validate dimensions
-    if (numrowA <= 0 || numcolsA <= 0) {
-      alert("Ukuran Matriks A harus lebih dari 0");
-      return;
-    }
-    if (
-      selectedOperation !== "perkalianSkalar" &&
-      (numcolsB <= 0 || numcolsA <= 0)
-    ) {
-      alert("Ukuran Matriks B harus lebih dari 0");
-      return;
-    }
     setShouldProcess(true);
   };
 
@@ -151,7 +138,6 @@ const Tugas1bpage = () => {
                     sizeCol={numcolsA}
                     sizeRow={numrowA}
                     onMatrixGenerated={(matrix) => setMatrixA(matrix)}
-                    onClick={() => {}}
                   />
                 </div>
                 <div className="flex space-x-2 items-center">
@@ -214,7 +200,7 @@ const Tugas1bpage = () => {
                     <p> Input File CSV :</p>
                     <UploadCSVMatrixButton
                       onMatrixInput={(matrix) => {
-                        setMatrixB(matrix);
+                        setMatrixB(matrix.map((row) => row.map(Number)));
                         setNumColsB(matrix[0]?.length || 0);
                       }}
                       sizeCol={numcolsB}

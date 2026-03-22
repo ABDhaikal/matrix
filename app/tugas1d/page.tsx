@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import { carmerRulesResult, carmersRules } from "@/utils/carmersRule";
-import InputPersamaan from "./components/InputPersamaan";
+import InputPersamaan from "../components/InputPersamaan";
 import DisplayCarmersResult from "./components/DisplayCarmersResult";
 import Soal1d from "./components/Soal1d";
 
 const Tugas1d = () => {
   const [dimension, setDimension] = useState(3);
-  const [matrixInput, setMatrixInput] = useState<(number | string)[][]>(
+  const [matrixInput, setMatrixInput] = useState<number[][]>(
     Array.from({ length: dimension }, () =>
       Array.from({ length: dimension }, () => 0),
     ),
   );
-  const [outputMatrix, setOutputMatrix] = useState<(number | string)[][]>(
+  const [outputMatrix, setOutputMatrix] = useState<number[][]>(
     Array.from({ length: dimension }, () => [0]),
   );
   const [result, setResult] = useState<carmerRulesResult | null>(null);
@@ -25,9 +25,7 @@ const Tugas1d = () => {
         Array.from({ length: newDimension }, () => 0),
       ),
     );
-    setOutputMatrix(
-      Array.from({ length: newDimension }, () => [0]),
-    );
+    setOutputMatrix(Array.from({ length: newDimension }, () => [0]));
     setResult(null);
   };
 

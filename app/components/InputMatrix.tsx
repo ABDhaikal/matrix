@@ -2,13 +2,18 @@
 import { FC } from "react";
 
 interface InputMatrixProps {
-  matrix: any[][];
-  onChange: (matrix: any[][]) => void;
+  matrix: number[][];
+  onChange: (matrix: number[][]) => void;
   numCols: number;
   numRows: number;
 }
 
-const InputMatrix: FC<InputMatrixProps> = ({ matrix, onChange, numCols }) => {
+const InputMatrix: FC<InputMatrixProps> = ({
+  matrix,
+  onChange,
+  numCols,
+  numRows,
+}) => {
   const isValidFloatInput = (value: string) => {
     const floatRegex = /^-?\d*(\.\d*)?$/;
     return floatRegex.test(value);
@@ -24,7 +29,7 @@ const InputMatrix: FC<InputMatrixProps> = ({ matrix, onChange, numCols }) => {
     }
 
     const newMatrix = matrix.map((row) => [...row]);
-    newMatrix[rowIndex][colIndex] = value;
+    newMatrix[rowIndex][colIndex] = parseFloat(value);
     onChange(newMatrix);
   };
 

@@ -42,12 +42,12 @@ const AdditionMatrix: FC<AdditionMatrixProps> = ({
       <h2 className="font-bold text-2xl">Result Penjumlahan:</h2>
       {error && <p className="text-red-500">{error}</p>}
       {!error && (
-        <div className="flex flex-col space-y-4">
-          <div className="pl-6">
+        <div className="flex flex-col space-y-4  w-full">
+          <div className="pl-6 w-fit">
             <DisplayMatrix matrix={result} />
           </div>
           <h2 className="font-bold text-2xl">Proses:</h2>
-          <div className="pl-6">
+          <div className="pl-6 w-fit ">
             <DisplayMatrix matrix={procesResult} />
           </div>
         </div>
