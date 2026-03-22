@@ -33,45 +33,56 @@ const DisplayCarmersResult: FC<DisplayCarmersResultProps> = ({ result }) => {
             key={i}
             className="w-full rounded-xl border-2 border-[#413014] bg-[#dfa100]/25 open:bg-[#dfa100]/35"
           >
-            <summary className="cursor-pointer p-3 font-semibold">
-              Variabel {variableNames?.[i] ?? `x${i + 1}`} | det(A{i + 1}) ={" "}
+            <summary className="cursor-pointer p-3 font-semibold justify-between flex items-center">
+              Variabel {variableNames?.[i] ?? `x${i + 1}`} , det(A{i + 1}) ={" "}
               {result.numeratorDeterminants[i]}
               {result.denumeratorDeterminant !== 0 && (
-                <span className="font-mono">{" -> "}{variableNames?.[i] ?? `x${i + 1}`} = {result.solutions[i]}</span>
+                <span className="font-mono">
+                  {" "}{variableNames?.[i] ?? `x${i + 1}`} = {result.solutions[i]}
+                </span>
               )}
             </summary>
 
             <div className="px-3 pb-3 space-y-3">
-                <div> 
-
-              <div className="space-y-1">
-                <p className="font-semibold">Matriks A{i + 1}:</p>
-                <DisplayMatrix matrix={numerator} />
-              </div>
-
-              <div className="space-y-1">
-                <p className="font-semibold">Penggantian elemen kolom ke-{i + 1}:</p>
+              <div>
                 <div className="space-y-1">
-                  {result.denuminator.map((row, rowIndex) => (
+                  <p className="font-semibold">Matriks A{i + 1}:</p>
+                  <DisplayMatrix matrix={numerator} />
+                </div>
+
+                <div className="space-y-1">
+                  <p className="font-semibold">
+                    Penggantian elemen kolom ke-{i + 1}:
+                  </p>
+                  <div className="space-y-1">
+                    {result.denuminator.map((row, rowIndex) => (
                       <p key={rowIndex} className="font-mono text-sm break-all">
-                      Baris {rowIndex + 1}: a{rowIndex + 1},{i + 1} = {row[i]} diganti b
-                      {rowIndex + 1} = {numerator[rowIndex][i]}
-                    </p>
-                  ))}
+                        Baris {rowIndex + 1}: a{rowIndex + 1},{i + 1} = {row[i]}{" "}
+                        diganti b{rowIndex + 1} = {numerator[rowIndex][i]}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
-                  </div>
 
               <div className="font-mono text-sm">
                 {result.denumeratorDeterminant === 0 ? (
-                  <p className="text-centers">
-                    x{i + 1} tidak dapat dihitung dengan pembagian karena det(A) = 0.
-                  </p>
+                  <div>
+                    <p>
+                      {" "}
+                      determinan matrix A{i + 1} ={" "}
+                      {result.numeratorDeterminants[i]}{" "}
+                    </p>
+                    <p className="text-center">
+                      x{i + 1} tidak dapat dihitung dengan pembagian karena
+                      det(A) = 0.
+                    </p>
+                  </div>
                 ) : (
                   <p className=" text-center">
-                    {variableNames?.[i] ?? `x${i + 1}`} = det(A{i + 1}) / det(A) ={" "}
-                    {result.numeratorDeterminants[i]} / {result.denumeratorDeterminant} ={" "}
-                    {result.solutions[i]}
+                    {variableNames?.[i] ?? `x${i + 1}`} = det(A{i + 1}) / det(A)
+                    = {result.numeratorDeterminants[i]} /{" "}
+                    {result.denumeratorDeterminant} = {result.solutions[i]}
                   </p>
                 )}
               </div>
