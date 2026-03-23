@@ -18,7 +18,7 @@ const GausMatix: FC<GausMatixProps> = ({
   }
   // parsing jadi satu array
 
-    const matrixlength = matrixInput.length;
+  const matrixlength = matrixInput.length;
   //   const oneDimensionalMatrix: any[][] = matrixInput.map((row, index) => [
   //     ...row,
   //     ...matrixOutput[index],
@@ -34,14 +34,17 @@ const GausMatix: FC<GausMatixProps> = ({
         className,
       )}
     >
-        {/* bagian input */}
-      <div className={`  flex aspect-square `}>
+      {/* bagian input */}
+      <div className={`  flex flex-col  `}>
         {matrixInput.map((row, rowIndex) => (
-          <div key={rowIndex} className="grid gap-0">
+          <div
+            key={rowIndex}
+            className={`grid grid-cols-${matrixInput[0].length}  grow  border-black gap-0`}
+          >
             {row.map((value, colIndex) => (
               <div
                 key={colIndex}
-                className=" px-2  w-full text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                className=" px-2  text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
               >
                 {value}
               </div>
@@ -56,7 +59,7 @@ const GausMatix: FC<GausMatixProps> = ({
             {row.map((value, colIndex) => (
               <div
                 key={colIndex}
-                className="px-2  w-full aspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                className="px-2  w-full h-full haspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
               >
                 {value}
               </div>

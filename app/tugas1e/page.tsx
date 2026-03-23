@@ -60,6 +60,7 @@ const Tugas1e = () => {
   };
 
   console.log("inputconst ", outputMatrix);
+  console.log("inputcoeff ", matrixInput);
   return (
     <div className="flex flex-col items-center justify-center container mx-auto space-y-4">
       <Soal1e />

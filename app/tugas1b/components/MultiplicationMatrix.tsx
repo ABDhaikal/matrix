@@ -47,7 +47,7 @@ const MultiplicationMatrix: FC<MultiplicationMatrixProps> = ({
             <DisplayMatrix matrix={result} />
           </div>
           <h3 className="font-bold text-xl">Proses:</h3>
-          <div className=" flex">
+          <div className=" flex w-fit relative">
           <DisplayMatrix matrix={procesResult} />
           </div>
         </div>
