@@ -35,20 +35,21 @@ const GausMatix: FC<GausMatixProps> = ({
       )}
     >
       {/* bagian input */}
-      <div className={`  flex flex-col  `}>
+      <div className={`grid grid-cols-1`}>
         {matrixInput.map((row, rowIndex) => (
           <div
-            key={rowIndex}
-            className={`grid grid-cols-${matrixInput[0].length}  grow  border-black gap-0`}
+        key={rowIndex}
+        style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}
+        className="grid gap-0 px-1"
           >
-            {row.map((value, colIndex) => (
-              <div
-                key={colIndex}
-                className=" px-2  text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-              >
-                {value}
-              </div>
-            ))}
+        {row.map((value, colIndex) => (
+            <div
+            key={colIndex}
+            className="px-2 w-full h-full aspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            >
+            {value.toFixed(3) }
+            </div>
+        ))}
           </div>
         ))}
       </div>
@@ -61,7 +62,7 @@ const GausMatix: FC<GausMatixProps> = ({
                 key={colIndex}
                 className="px-2  w-full h-full haspect-square text-center flex items-center justify-center overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
               >
-                {value}
+                {value.toFixed(3)}
               </div>
             ))}
           </div>

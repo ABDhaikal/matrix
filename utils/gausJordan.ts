@@ -1,5 +1,3 @@
-import { Matrix } from "@/types/matrix";
-
 export interface GaussJordanProcess {
   step: string;
   subProcess: string[];
@@ -13,19 +11,8 @@ export interface GaussJordanResult {
   error: string | null;
 }
 
-const validateDiagonal = (matrix: Matrix, size: number): boolean => {
-  for (let i = 0; i < size; i++) {
-    for (let j = 0; j < size; j++) {
-      if (i === j && matrix[i][j] === 0) {
-        return false;
-      }
-      if (i !== j && matrix[i][j] !== 0) {
-        return false;
-      }
-    }
-  }
-  return true;
-};
+const cloneMatrix = (matrix: number[][]): number[][] =>
+  matrix.map((row) => [...row]);
 
 const rowElimination = (
   rowA: number[],
@@ -40,14 +27,54 @@ const rowElimination = (
   return resultRow;
 };
 
+const normalizeAllDiagonal = (
+  matrix: number[][],
+  output: number[][],
+  label: string,
+): GaussJordanProcess | { error: string } => {
+  const process: GaussJordanProcess = {
+    step: `Normalisasi seluruh diagonal (${label})`,
+    subProcess: [],
+    stepMatrix: [],
+    subResult: [],
+  };
+
+  for (let i = 0; i < matrix.length; i++) {
+    const divisor = Number(matrix[i][i]);
+    if (divisor === 0) {
+      return {
+        error: `Elemen diagonal baris ${i + 1} bernilai 0, tidak bisa normalisasi`,
+      };
+    }
+
+    matrix[i] = matrix[i].map((value) => value / divisor);
+    output[i] = output[i].map((value) => value / divisor);
+    process.subProcess.push(`Baris ${i + 1} dibagi ${divisor}`);
+  }
+
+  process.stepMatrix = cloneMatrix(matrix);
+  process.subResult = cloneMatrix(output);
+  return process;
+};
+
 export const GaussJordan = (
   inputM: number[][],
   OutputM: number[][],
 ): GaussJordanResult => {
-  const GaussJordanProcesses: GaussJordanProcess[] = [];
-  // validate if its a square matrix
-  const numRows = inputM.length;
-  const numCols = inputM[0].length;
+  const processes: GaussJordanProcess[] = [];
+  const A = cloneMatrix(inputM);
+  const b = cloneMatrix(OutputM);
+
+  const numRows = A.length;
+  if (numRows === 0) {
+    return {
+      result: [],
+      process: [],
+      error: "Matrix input tidak boleh kosong",
+    };
+  }
+
+  const numCols = A[0].length;
   if (numRows !== numCols) {
     return {
       result: [],
@@ -55,150 +82,136 @@ export const GaussJordan = (
       error: "Matrix must be square",
     };
   }
-  //   validate result matrix
-  const numRowsResult = OutputM.length;
-  const numColsResult = OutputM[0].length;
-  if (numColsResult !== 1) {
+
+  if (b.length !== numRows) {
     return {
       result: [],
       process: [],
-      error:
-        "Result matrix must have 1 column" +
-        ` (found ${numColsResult} columns)`,
+      error: "Result matrix must have the same number of rows as the input matrix",
     };
   }
-  if (numRowsResult !== numRows) {
+
+  if (b[0]?.length !== 1) {
     return {
       result: [],
       process: [],
-      error:
-        "Result matrix must have the same number of rows as the input matrix",
+      error: `Result matrix must have 1 column (found ${b[0]?.length ?? 0} columns)`,
     };
   }
-  validateDiagonal(inputM, numCols);
-  // mengurutkan pivot
-  const GJpivotProcess: GaussJordanProcess = {
+
+  const pivotProcess: GaussJordanProcess = {
     step: "Mengurutkan pivot dengan partial pivoting",
     subProcess: [],
-    stepMatrix: inputM.map((row) => [...row]),
-    subResult: OutputM.map((row) => [...row]),
+    stepMatrix: cloneMatrix(A),
+    subResult: cloneMatrix(b),
   };
+
   for (let i = 0; i < numCols; i++) {
     let maxRow = i;
     for (let j = i + 1; j < numRows; j++) {
-      if (Math.abs(inputM[j][i]) > Math.abs(inputM[maxRow][i])) {
+      if (Math.abs(A[j][i]) > Math.abs(A[maxRow][i])) {
         maxRow = j;
       }
     }
+
     if (maxRow !== i) {
-      GJpivotProcess.subProcess.push(
-        `Menukar baris ${i + 1} dengan baris ${maxRow + 1} karena nilai absolut pada kolom ${i + 1} lebih besar`,
-      );
-      const tempInputRow = inputM[i];
-      const tempOutputRow = OutputM[i];
-      inputM[i] = inputM[maxRow];
-      OutputM[i] = OutputM[maxRow];
-      inputM[maxRow] = tempInputRow;
-      OutputM[maxRow] = tempOutputRow;
+      [A[i], A[maxRow]] = [A[maxRow], A[i]];
+      [b[i], b[maxRow]] = [b[maxRow], b[i]];
+      pivotProcess.subProcess.push(`Menukar baris ${i + 1} dengan baris ${maxRow + 1}`);
+    }
+
+    if (A[i][i] === 0) {
+      return {
+        result: [],
+        process: [...processes, pivotProcess],
+        error: `Pivot kolom ${i + 1} bernilai 0, tidak bisa eliminasi`,
+      };
     }
   }
-  GJpivotProcess.stepMatrix = inputM.map((row) => [...row]);
-  GJpivotProcess.subResult = OutputM.map((row) => [...row]);
-  GaussJordanProcesses.push(GJpivotProcess);
 
+  pivotProcess.stepMatrix = cloneMatrix(A);
+  pivotProcess.subResult = cloneMatrix(b);
+  processes.push(pivotProcess);
+
+  // Eliminasi ke bawah per kolom + normalisasi seluruh diagonal setiap langkah
   for (let i = 0; i < numCols; i++) {
-    const GJprocess: GaussJordanProcess = {
-      step: `Menghilangkan nilai kolom ke ${i + 1} menjadi 0 dari baris ${i + 1} ke bawah`,
+    const stepProcess: GaussJordanProcess = {
+      step: `Eliminasi ke bawah kolom ${i + 1}`,
       subProcess: [],
       stepMatrix: [],
       subResult: [],
     };
-    for (let j = i; j < numRows; j++) {
-      const multiplierA = Number(inputM[i][i]);
-      if (i !== j && inputM[i][j] !== 0) {
-        const multiplierB = -Number(inputM[j][i]);
-        inputM[j] = rowElimination(
-          inputM[j],
-          inputM[i],
-          multiplierA,
-          multiplierB,
-        );
-        OutputM[j] = rowElimination(
-          OutputM[j],
-          OutputM[i],
-          multiplierA,
-          multiplierB,
-        );
-        GJprocess.subProcess.push(
-          ` baris ${j + 1} baru : (${multiplierA} × baris ${j + 1}) + (${multiplierB} × baris ${i + 1}) }`,
+
+    const multiplierA = Number(A[i][i]);
+    for (let j = i + 1; j < numRows; j++) {
+      if (A[j][i] !== 0) {
+        const multiplierB = -Number(A[j][i]);
+        A[j] = rowElimination(A[j], A[i], multiplierA, multiplierB);
+        b[j] = rowElimination(b[j], b[i], multiplierA, multiplierB);
+        stepProcess.subProcess.push(
+          `Baris ${j + 1} baru: (${multiplierA} × baris ${j + 1}) + (${multiplierB} × baris ${i + 1})`,
         );
       } else {
-        GJprocess.subProcess.push(`baris ${j + 1} tidak berubah `);
+        stepProcess.subProcess.push(`Baris ${j + 1} tidak berubah`);
       }
     }
-    GJprocess.stepMatrix = inputM.map((row) => [...row]);
-    GJprocess.subResult = OutputM.map((row) => [...row]);
-    GaussJordanProcesses.push(GJprocess);
+
+    stepProcess.stepMatrix = cloneMatrix(A);
+    stepProcess.subResult = cloneMatrix(b);
+    processes.push(stepProcess);
+
+    const normProcess = normalizeAllDiagonal(A, b, `setelah eliminasi bawah kolom ${i + 1}`);
+    if ("error" in normProcess) {
+      return {
+        result: [],
+        process: processes,
+        error: normProcess.error,
+      };
+    }
+    processes.push(normProcess);
   }
 
-  //   sekarang sisi kanan
+  // Eliminasi ke atas per kolom + normalisasi seluruh diagonal setiap langkah
   for (let i = numCols - 1; i >= 0; i--) {
-    const GJprocess: GaussJordanProcess = {
-      step: `menghilangkan nilai pada kolom ${i + 1} menjadi 0 dari baris ${i + 1} ke atas`,
+    const stepProcess: GaussJordanProcess = {
+      step: `Eliminasi ke atas kolom ${i + 1}`,
       subProcess: [],
       stepMatrix: [],
       subResult: [],
     };
-    const multiplierA = Number(inputM[i][i]);
+
+    const multiplierA = Number(A[i][i]);
     for (let j = 0; j < i; j++) {
-      if (inputM[j][i] !== 0) {
-        const multiplierB = -Number(inputM[j][i]);
-        inputM[j] = rowElimination(
-          inputM[j],
-          inputM[i],
-          multiplierA,
-          multiplierB,
-        );
-        OutputM[j] = rowElimination(
-          OutputM[j],
-          OutputM[i],
-          multiplierA,
-          multiplierB,
-        );
-        GJprocess.subProcess.push(
-          ` baris ${j + 1} baru : (${multiplierA} × baris ${j + 1}) + (${multiplierB} × baris ${i + 1}) }`,
+      if (A[j][i] !== 0) {
+        const multiplierB = -Number(A[j][i]);
+        A[j] = rowElimination(A[j], A[i], multiplierA, multiplierB);
+        b[j] = rowElimination(b[j], b[i], multiplierA, multiplierB);
+        stepProcess.subProcess.push(
+          `Baris ${j + 1} baru: (${multiplierA} × baris ${j + 1}) + (${multiplierB} × baris ${i + 1})`,
         );
       } else {
-        GJprocess.subProcess.push(` `);
+        stepProcess.subProcess.push(`Baris ${j + 1} tidak berubah`);
       }
     }
-    GJprocess.stepMatrix = inputM.map((row) => [...row]);
-    GJprocess.subResult = OutputM.map((row) => [...row]);
-    GaussJordanProcesses.push(GJprocess);
-  }
 
+    stepProcess.stepMatrix = cloneMatrix(A);
+    stepProcess.subResult = cloneMatrix(b);
+    processes.push(stepProcess);
 
-  //   normalisasi diagonal menjadi 1
-  for (let i = 0; i < numCols; i++) {
-    const GJprocess: GaussJordanProcess = {
-      step: `Menormalisasi baris ${i + 1} dengan membagi dengan elemen diagonal ${inputM[i][i]}`,
-      subProcess: [],
-      stepMatrix: [],
-      subResult: [],
-    };
-    const divisor = Number(inputM[i][i]);
-    for (let j = 0; j < numRows; j++) {
-      inputM[j] = inputM[j].map((value) => value / divisor);
-      OutputM[j] = OutputM[j].map((value) => value / divisor);
+    const normProcess = normalizeAllDiagonal(A, b, `setelah eliminasi atas kolom ${i + 1}`);
+    if ("error" in normProcess) {
+      return {
+        result: [],
+        process: processes,
+        error: normProcess.error,
+      };
     }
-    GJprocess.stepMatrix = inputM.map((row) => [...row]);
-    GJprocess.subResult = OutputM.map((row) => [...row]);
-    GaussJordanProcesses.push(GJprocess);
+    processes.push(normProcess);
   }
-  
+
   return {
-    result: OutputM,
-    process: GaussJordanProcesses,
+    result: b,
+    process: processes,
     error: null,
   };
 };
