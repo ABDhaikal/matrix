@@ -40,7 +40,7 @@ const InputMatrix: FC<InputMatrixProps> = ({
           {row.map((cell, j) => (
             <input
               key={`${i}-${j}`}
-              type="text"
+              type="number"
               inputMode="decimal"
               value={cell}
               onChange={(e) => handleInputChange(e.target.value, i, j)}

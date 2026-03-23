@@ -79,7 +79,7 @@ export const GaussJordan = (
     return {
       result: [],
       process: [],
-      error: "Matrix must be square",
+      error: "Matrix harus kotak",
     };
   }
 
@@ -87,7 +87,7 @@ export const GaussJordan = (
     return {
       result: [],
       process: [],
-      error: "Result matrix must have the same number of rows as the input matrix",
+      error: "panjang matrix result harus sama dengan panjang matrix input",
     };
   }
 
@@ -95,43 +95,84 @@ export const GaussJordan = (
     return {
       result: [],
       process: [],
-      error: `Result matrix must have 1 column (found ${b[0]?.length ?? 0} columns)`,
+      error: `matrix result harus memiliki satu kolom (bentuknya harus n x 1)`,
     };
   }
 
-  const pivotProcess: GaussJordanProcess = {
-    step: "Mengurutkan pivot dengan partial pivoting",
-    subProcess: [],
-    stepMatrix: cloneMatrix(A),
-    subResult: cloneMatrix(b),
-  };
+  // const pivotProcess: GaussJordanProcess = {
+  //   step: "Mengurutkan pivot dengan partial pivoting",
+  //   subProcess: [],
+  //   stepMatrix: cloneMatrix(A),
+  //   subResult: cloneMatrix(b),
+  // };
 
+  // for (let i = 0; i < numCols; i++) {
+  //   let maxRow = i;
+  //   for (let j = i + 1; j < numRows; j++) {
+  //     if (Math.abs(A[j][i]) > Math.abs(A[maxRow][i])) {
+  //       maxRow = j;
+  //     }
+  //   }
+
+  //   if (maxRow !== i) {
+  //     [A[i], A[maxRow]] = [A[maxRow], A[i]];
+  //     [b[i], b[maxRow]] = [b[maxRow], b[i]];
+  //     pivotProcess.subProcess.push(`Menukar baris ${i + 1} dengan baris ${maxRow + 1}`);
+  //   }
+
+  //   if (A[i][i] === 0) {
+  //     return {
+  //       result: [],
+  //       process: [...processes, pivotProcess],
+  //       error: `Pivot kolom ${i + 1} bernilai 0, tidak bisa eliminasi`,
+  //     };
+  //   }
+  // }
+
+  // pivotProcess.stepMatrix = cloneMatrix(A);
+  // pivotProcess.subResult = cloneMatrix(b);
+  // processes.push(pivotProcess);
+
+  // mengurutkan baris agar diagonal utama tidak ada yang 0 (pivoting)
   for (let i = 0; i < numCols; i++) {
-    let maxRow = i;
-    for (let j = i + 1; j < numRows; j++) {
-      if (Math.abs(A[j][i]) > Math.abs(A[maxRow][i])) {
-        maxRow = j;
-      }
-    }
-
-    if (maxRow !== i) {
-      [A[i], A[maxRow]] = [A[maxRow], A[i]];
-      [b[i], b[maxRow]] = [b[maxRow], b[i]];
-      pivotProcess.subProcess.push(`Menukar baris ${i + 1} dengan baris ${maxRow + 1}`);
-    }
-
     if (A[i][i] === 0) {
-      return {
-        result: [],
-        process: [...processes, pivotProcess],
-        error: `Pivot kolom ${i + 1} bernilai 0, tidak bisa eliminasi`,
-      };
+      let swapRow = -1;
+      for (let j = i + 1; j < numRows; j++) {
+        if (A[j][i] !== 0) {
+          swapRow = j;
+          break;
+        }
+      }
+
+      if (swapRow === -1) {
+        return {
+          result: [],
+          process: processes,
+          error: `Pivot kolom ${i + 1} bernilai 0, tidak bisa eliminasi`,
+        };
+      }
+      const matrixPivot = cloneMatrix(A);
+      const outputPivot = cloneMatrix(b);
+
+      [matrixPivot[i], matrixPivot[swapRow]] = [
+        matrixPivot[swapRow],
+        matrixPivot[i],
+      ];
+      [outputPivot[i], outputPivot[swapRow]] = [
+        outputPivot[swapRow],
+        outputPivot[i],
+      ];
+
+      // [A[i], A[swapRow]] = [A[swapRow], A[i]];
+      // [b[i], b[swapRow]] = [b[swapRow], b[i]];
+      processes.push({
+        step: `Menukar baris ${i + 1} dengan baris ${swapRow + 1} untuk menghindari pivot 0`,
+        subProcess: [`Menukar baris ${i + 1} dengan baris ${swapRow + 1}`],
+        stepMatrix: cloneMatrix(A),
+        subResult: cloneMatrix(b),
+      });
     }
   }
-
-  pivotProcess.stepMatrix = cloneMatrix(A);
-  pivotProcess.subResult = cloneMatrix(b);
-  processes.push(pivotProcess);
 
   // Eliminasi ke bawah per kolom + normalisasi seluruh diagonal setiap langkah
   for (let i = 0; i < numCols; i++) {
@@ -160,7 +201,11 @@ export const GaussJordan = (
     stepProcess.subResult = cloneMatrix(b);
     processes.push(stepProcess);
 
-    const normProcess = normalizeAllDiagonal(A, b, `setelah eliminasi bawah kolom ${i + 1}`);
+    const normProcess = normalizeAllDiagonal(
+      A,
+      b,
+      `setelah eliminasi bawah kolom ${i + 1}`,
+    );
     if ("error" in normProcess) {
       return {
         result: [],
@@ -172,7 +217,7 @@ export const GaussJordan = (
   }
 
   // Eliminasi ke atas per kolom + normalisasi seluruh diagonal setiap langkah
-  for (let i = numCols - 1; i >= 0; i--) {
+  for (let i = numCols - 1; i > 0; i--) {
     const stepProcess: GaussJordanProcess = {
       step: `Eliminasi ke atas kolom ${i + 1}`,
       subProcess: [],
@@ -198,7 +243,11 @@ export const GaussJordan = (
     stepProcess.subResult = cloneMatrix(b);
     processes.push(stepProcess);
 
-    const normProcess = normalizeAllDiagonal(A, b, `setelah eliminasi atas kolom ${i + 1}`);
+    const normProcess = normalizeAllDiagonal(
+      A,
+      b,
+      `setelah eliminasi atas kolom ${i + 1}`,
+    );
     if ("error" in normProcess) {
       return {
         result: [],
