@@ -1,6 +1,7 @@
 import DisplayMatrix from "@/app/components/DisplayMatrix";
 import { carmerRulesResult } from "@/utils/carmersRule";
 import { FC } from "react";
+import SubCramerAccordion from "./SubCramerAccordion";
 
 interface DisplayCarmersResultProps {
   result: carmerRulesResult;
@@ -29,53 +30,40 @@ const DisplayCarmersResult: FC<DisplayCarmersResultProps> = ({ result }) => {
 
       <div className="w-full space-y-2">
         {result.numerators.map((numerator, i) => (
-          <details
+          <SubCramerAccordion
             key={i}
-            className="flex  flex-col w-full rounded-xl border-2 border-[#413014] bg-[#dfa100]/25 open:bg-[#dfa100]/35"
+            depth={0}
+            title={`Variabel ${variableNames?.[i] ?? `x${i + 1}`} , det(A${i + 1}) = ${result.numeratorDeterminants[i]}`}
+            subtitle={
+              result.denumeratorDeterminant !== 0
+                ? `${variableNames?.[i] ?? `x${i + 1}`} = ${result.solutions[i]}`
+                : undefined
+            }
           >
-            <summary className="cursor-pointer p-3 font-semibold justify-between flex items-center space-y-2">
-              Variabel {variableNames?.[i] ?? `x${i + 1}`} , det(A{i + 1}) ={" "}
-              {result.numeratorDeterminants[i]}
-              {result.denumeratorDeterminant !== 0 && (
-                <span className="font-mono">
-                  {" "}
-                  {variableNames?.[i] ?? `x${i + 1}`} = {result.solutions[i]}
-                </span>
-              )}
-            </summary>
-
             <div className="px-3 pb-3 space-y-3">
-              <div className="space-y-2">
-                <div className="space-y-1 flex gap-2 flex-col">
-                  <p className="font-semibold">Matriks A{i + 1}:</p>
-                  <div className="w-fit">
-                    <DisplayMatrix matrix={numerator} />
-                  </div>
+              <div className="space-y-1 flex gap-2 flex-col">
+                <p className="font-semibold">Matriks A{i + 1}:</p>
+                <div className="w-fit">
+                  <DisplayMatrix matrix={numerator} />
                 </div>
+              </div>
 
+              <div className="space-y-1">
+                <p className="font-semibold">Penggantian elemen kolom ke-{i + 1}:</p>
                 <div className="space-y-1">
-                  <p className="font-semibold">
-                    Penggantian elemen kolom ke-{i + 1}:
-                  </p>
-                  <div className="space-y-1">
-                    {result.denuminator.map((row, rowIndex) => (
-                      <p key={rowIndex} className="font-mono text-sm break-all">
-                        Baris {rowIndex + 1}: a{rowIndex + 1},{i + 1} = {row[i]}{" "}
-                        diganti b{rowIndex + 1} = {numerator[rowIndex][i]}
-                      </p>
-                    ))}
-                  </div>
+                  {result.denuminator.map((row, rowIndex) => (
+                    <p key={rowIndex} className="font-mono text-sm break-all">
+                      Baris {rowIndex + 1}: a{rowIndex + 1},{i + 1} = {row[i]} diganti b
+                      {rowIndex + 1} = {numerator[rowIndex][i]}
+                    </p>
+                  ))}
                 </div>
               </div>
 
               <div className="font-mono text-sm">
                 {result.denumeratorDeterminant === 0 ? (
                   <div>
-                    <p>
-                      {" "}
-                      determinan matrix A{i + 1} ={" "}
-                      {result.numeratorDeterminants[i]}{" "}
-                    </p>
+                    <p>determinan matrix A{i + 1} = {result.numeratorDeterminants[i]}</p>
                     <p className="text-center">
                       x{i + 1} tidak dapat dihitung dengan pembagian karena
                       det(A) = 0.
@@ -84,13 +72,13 @@ const DisplayCarmersResult: FC<DisplayCarmersResultProps> = ({ result }) => {
                 ) : (
                   <p className=" text-center">
                     {variableNames?.[i] ?? `x${i + 1}`} = det(A{i + 1}) / det(A)
-                    = {result.numeratorDeterminants[i]} /{" "}
-                    {result.denumeratorDeterminant} = {result.solutions[i]}
+                    = {result.numeratorDeterminants[i]} / {result.denumeratorDeterminant} ={" "}
+                    {result.solutions[i]}
                   </p>
                 )}
               </div>
             </div>
-          </details>
+          </SubCramerAccordion>
         ))}
       </div>
     </section>

@@ -9,10 +9,10 @@ interface RandomButtonProps {
   children?: React.ReactNode;
   sizeCol: number;
   sizeRow: number;
-  onMatrixGenerated?: (matrix: Matrix) => void;
+  onMatrixGenerated?: (matrix: number[][]) => void;
   sizeColOutput?: number;
   sizeRowOutput?: number;
-  onOutputMatrixGenerated?: (matrix: Matrix) => void;
+  onOutputMatrixGenerated?: (matrix: number[][]) => void;
   className?: string;
 }
 

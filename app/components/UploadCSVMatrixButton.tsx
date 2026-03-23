@@ -11,7 +11,7 @@ import BasicButon from "./BasicButon";
 
 interface UploadCSVMatrixButtonProps {
   children?: React.ReactNode;
-  onMatrixInput: (matrix: Matrix) => void;
+  onMatrixInput: (matrix: number[][] ) => void;
   sizeCol: number;
   sizeRow: number;
   canChangeSize?: boolean;
@@ -67,7 +67,7 @@ const UploadCSVMatrixButton: FC<UploadCSVMatrixButtonProps> = ({
       return;
     }
 
-    onMatrixInput(matrix as Matrix);
+    onMatrixInput(matrix as number[][]);
   };
 
   const handleFile = (file: File) => {

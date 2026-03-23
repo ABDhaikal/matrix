@@ -1,8 +1,8 @@
 "use client";
 
-import { GaussJordanProcess } from "@/utils/gausJordan";
 import { FC, useState } from "react";
 import GausMatix from "./GausMatrix";
+import { GaussJordanProcess } from "@/utils/gausJordan";
 
 interface GausStepProcessAcorrProps {
   matixInputBefore: number[][];

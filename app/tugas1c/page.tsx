@@ -16,7 +16,7 @@ import { Matrix } from "@/types/matrix";
 const Tugas1c = () => {
   const [dimension, setDimension] = useState(3);
 
-  const [matrix, setMatrix] = useState<Number[][]>(
+  const [matrix, setMatrix] = useState<number[][]>(
     Array.from({ length: dimension }, () =>
       Array.from({ length: dimension }, () => 0),
     ),
@@ -67,7 +67,7 @@ const Tugas1c = () => {
           <RandomButton
             sizeCol={dimension}
             sizeRow={dimension}
-            onMatrixGenerated={(gen) => setMatrix(gen as Number[][])}
+            onMatrixGenerated={(gen) => setMatrix(gen as number[][])}
           />
         </div>
 
@@ -75,7 +75,7 @@ const Tugas1c = () => {
           <p> Input File CSV :</p>
           <UploadCSVMatrixButton
             onMatrixInput={(matrix) => {
-              setMatrix(matrix as Number[][]);
+              setMatrix(matrix as number[][]);
             }}
             sizeCol={dimension}
             sizeRow={dimension}
