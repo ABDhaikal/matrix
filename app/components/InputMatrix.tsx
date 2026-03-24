@@ -34,7 +34,7 @@ const InputMatrix: FC<InputMatrixProps> = ({
   };
 
   return (
-    <div className={` border-[#413014]  overflow-scroll no-scrollbar my-4`}>
+    <div className={` border-[#413014]  overflow-scroll no-scrollbar my-4 font-mono`}>
       {matrix.map((row, i) => (
         <div key={i} className="flex">
           {row.map((cell, j) => (
@@ -44,7 +44,7 @@ const InputMatrix: FC<InputMatrixProps> = ({
               inputMode="decimal"
               value={cell}
               onChange={(e) => handleInputChange(e.target.value, i, j)}
-              className="border p-1 text-center bg-[#dfa100]/50 w-16 border-[#413014]"
+              className="border p-1 text-center bg-[#dfa100]/50 w-16 border-[#413014] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] "
             />
           ))}
         </div>

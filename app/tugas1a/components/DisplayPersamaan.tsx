@@ -5,14 +5,17 @@ interface DisplayPersamaanProps {
   constants: number[];
 }
 
-const validateDisplay = (input: number) => {
-  if (Number.isNaN(input)) {
-    return "0";
+const validateDisplay = (input: number, selfRow: number[], index: number) => {
+  // ngecek nilai kolom sebelumnya kosong tidak
+  const isFirstValue = selfRow.slice(0, index).every((c) => c === 0);
+
+  if (input === -1) {
+    return `${input}` ;
   }
-  if (input === -1 || input === 1) {
-    return "";
+  if (input === 1) {
+    return isFirstValue ? "" : "+";
   }
-  return input.toPrecision(4).replace(/\.?0+$/, ""); // menghilangkan trailing zeros
+  return isFirstValue ? `${input.toFixed(2)}` : `+ ${input.toFixed(2)}`;
 };
 
 const DisplayPersamaan: FC<DisplayPersamaanProps> = ({
@@ -29,31 +32,14 @@ const DisplayPersamaan: FC<DisplayPersamaanProps> = ({
               (coeff, j, self) =>
                 coeff !== 0 && (
                   <span key={j} className="font-mono">
-                    {(() => {
-                      // ngecek nilai seluruh koef sebelumnya kosong tidak
-                      const isFirstNonZero = self
-                        .slice(0, j)
-                        .every((c) => c === 0);
-                      let displayString;
-
-                      if (coeff < 0) {
-                        // jika koef negatif, tampilkan tanda minus
-                        displayString = isFirstNonZero
-                          ? `-${validateDisplay(-coeff)}`
-                          : ` - ${validateDisplay(-coeff)}`;
-                      } else {
-                        // jika koef positif, tampilkan tanpa tanda plus (if first) atau dengan tanda plus (if not first)
-                        displayString = isFirstNonZero
-                          ? validateDisplay(coeff)
-                          : ` + ${validateDisplay(coeff)}`;
-                      }
-                      return displayString;
-                    })()}
-                    <span className="font-bold p-1">{String.fromCharCode(120 + j)}</span>
+                    {validateDisplay(coeff, self, j)}
+                    <span className="font-bold p-1">
+                      {String.fromCharCode(120 + j)}
+                    </span>
                   </span>
                 ),
             )}
-            <span className="font-mono">= {constants[i].toPrecision(4)}</span>
+            <span className="font-mono">= {constants[i].toFixed(3)}</span>
           </div>
         </div>
       ))}

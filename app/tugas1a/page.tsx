@@ -46,6 +46,7 @@ const Tugas1a = () => {
     const _result = eliminasi({ coefficients: inputM, constants: outputM.map((row) => row[0]) });
     setResult(_result);
   };
+  console.log("result", result);
 
   return (
     <div className="flex flex-col items-center justify-center container mx-auto space-y-4">

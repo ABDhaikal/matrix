@@ -43,26 +43,27 @@ const DisplayEliminasi: FC<DisplayEliminasiProps> = ({ result }) => {
               className="bg-[#f9e9ad]  p-4 rounded border border-[#413014] mb-4"
             >
               <p className="font-bold mb-2 text-xl">{step.description}</p>
-              <div className="flex gap-4">
-                <DisplayPersamaan
-                  coefficients={step.coeffBefore}
-                  constants={step.constantsBefore}
-                />
-                <div className="flex h-full justify-center items-center">
-                  <ArrowRight />
-                </div>
+              <div className="grid grid-cols-3 gap-4 grow">
                 <div>
+                  <p className="font-semibold">Sebelum Eliminasi:</p>
+                  <DisplayPersamaan
+                    coefficients={step.coeffBefore}
+                    constants={step.constantsBefore}
+                  />
+                </div>
+
+                <div className="flex flex-col grow border-x border-black px-4">
+                  <p className="font-semibold">Proses Eliminasi:</p>
                   {step.processed &&
                     step.processed.map((row, j) => (
-                      <p key={j} className="font-mono">
+                      <p key={j} className="font-mono text-sm">
                         {row}
                       </p>
                     ))}
                 </div>
-                <div className="flex h-full justify-center items-center">
-                  <ArrowRight />
-                </div>
-                <div>
+
+                <div className="grow">
+                  <p className="font-semibold">Setelah Eliminasi:</p>
                   <DisplayPersamaan
                     coefficients={step.coeff}
                     constants={step.constants}

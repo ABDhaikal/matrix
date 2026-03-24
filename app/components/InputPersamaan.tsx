@@ -4,7 +4,7 @@ import InputMatrix from "@/app/components/InputMatrix";
 import RandomButton from "@/app/components/RandomButton";
 import UploadCSVMatrixButton from "@/app/components/UploadCSVMatrixButton";
 import { cn } from "@/lib/utils";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 
 interface InputPersamaanProps {
   dimension: number;
@@ -30,6 +30,25 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
   startIndex = 97,
   className,
 }) => {
+  const handleCSVChangeColSize = (newSizeCol: number) => {
+    if (newSizeCol !== dimension + 1) {
+      return;
+    }
+    onChangeDimension(newSizeCol - 1);
+  };
+  const handleCSVInput = (matrix: number[][]) => {
+    if (matrix[0].length !== dimension + 1) {
+      alert(
+        `CSV harus memiliki ${dimension + 1} kolom (termasuk kolom hasil).`,
+      );
+      return;
+    }
+    const newInputMatrix = matrix.map((row) => row.slice(0, dimension));
+    const newOutputMatrix = matrix.map((row) => [row[dimension]]);
+    onChangeMatrix(newInputMatrix);
+    onChangeOutputMatrix(newOutputMatrix);
+  };
+
   return (
     <div
       className={cn(
@@ -70,14 +89,14 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
         <p> Input File CSV :</p>
         <UploadCSVMatrixButton
           onMatrixInput={(matrix) => {
-            onChangeMatrix(matrix as number[][]);
+            handleCSVInput(matrix as number[][]);
           }}
-          sizeCol={dimension}
+          sizeCol={dimension + 1}
           sizeRow={dimension}
-          onChangeColSize={(newSize) => onChangeDimension(newSize)}
+          onChangeColSize={handleCSVChangeColSize}
           onChangeRowSize={(newSize) => onChangeDimension(newSize)}
           canChangeSize={true}
-          mustSquare={true}
+          mustSquare={false}
         />
       </div>
 
