@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Soal1a from "./components/Soal1a";
 import InputPersamaan from "../components/InputPersamaan";
+import DisplayEliminasi from "./components/DisplayEliminasi";
+import { eliminasi, EliminasiResult } from "@/utils/eliminasi";
 
 const Tugas1a = () => {
   const [dimension, setDimension] = useState(3);
@@ -13,7 +15,7 @@ const Tugas1a = () => {
   const [outputMatrix, setOutputMatrix] = useState<number[][]>(
     Array.from({ length: dimension }, () => [0]),
   );
-  // const [result, setResult] = useState<GaussJordanResult | null>(null);
+  const [result, setResult] = useState<EliminasiResult | null>(null);
 
   const handleChangeDimension = (newDimension: number) => {
     setDimension(newDimension);
@@ -23,6 +25,7 @@ const Tugas1a = () => {
       ),
     );
     setOutputMatrix(Array.from({ length: newDimension }, () => [0]));
+    setResult(null);
   };
 
   const handleSubmit = () => {
@@ -39,6 +42,9 @@ const Tugas1a = () => {
         return Number.isNaN(parsed) ? 0 : parsed;
       });
     });
+
+    const _result = eliminasi({ coefficients: inputM, constants: outputM.map((row) => row[0]) });
+    setResult(_result);
   };
 
   return (
@@ -49,16 +55,14 @@ const Tugas1a = () => {
         dimension={dimension}
         inputMatrix={matrixInput}
         outputMatrix={outputMatrix}
+        startIndex={120}
+        maxdimension={3}
         onChangeDimension={handleChangeDimension}
         onChangeOutputMatrix={setOutputMatrix}
         onChangeMatrix={setMatrixInput}
         handleSubmit={handleSubmit}
       />
-      <div className="flex w-full items-center justify-center">
-        <section className="flex flex-col items-center justify-center">
-          <h2 className="text-2xl font-bold mb-4">bagian langkah</h2>
-        </section>
-      </div>
+      {result && <DisplayEliminasi result={result} />}
     </div>
   );
 };

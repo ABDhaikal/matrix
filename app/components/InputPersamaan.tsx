@@ -8,22 +8,26 @@ import { FC } from "react";
 
 interface InputPersamaanProps {
   dimension: number;
+  maxdimension?: number;
   inputMatrix: number[][];
   outputMatrix: number[][];
   onChangeDimension: (newDimension: number) => void;
   onChangeMatrix: (newMatrix: number[][]) => void;
   onChangeOutputMatrix: (newMatrix: number[][]) => void;
   handleSubmit: () => void;
+  startIndex?: number;
   className?: string;
 }
 const InputPersamaan: FC<InputPersamaanProps> = ({
   dimension,
+  maxdimension,
   inputMatrix,
   outputMatrix,
   onChangeDimension,
   onChangeMatrix,
   onChangeOutputMatrix,
   handleSubmit,
+  startIndex = 97,
   className,
 }) => {
   return (
@@ -39,7 +43,7 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
         <input
           type="number"
           min={1}
-          max={10}
+          max={maxdimension || 10}
           value={dimension}
           onChange={(e) => {
             onChangeDimension(parseInt(e.target.value));
@@ -93,7 +97,7 @@ const InputPersamaan: FC<InputPersamaanProps> = ({
                 // print x y z
                 inputMatrix[0].map((_, index) => (
                   <div key={index} className="text-lg font-bold">
-                    {String.fromCharCode(97 + index)}{" "}
+                    {String.fromCharCode(startIndex + index)}
                   </div>
                 ))
               }

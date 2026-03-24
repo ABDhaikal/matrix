@@ -1,104 +1,113 @@
-import { Matrix } from "@/types/matrix";
-
-interface eliminasiInput {
-  coef: number[][];
-  constants: number[][];
+export interface InputEliminasi {
+  coefficients: number[][];
+  constants: number[];
 }
 
-interface eliminasiProcessStep {
-  step: string;
-  subProcess: string[];
-  stepMatrix: Matrix;
-  subResult: Matrix;
+export interface ProcessStep {
+  description: string;
+  coeffBefore: number[][];
+  constantsBefore: number[];
+  coeff: number[][];
+  constants: number[];
+  processed: string[];
 }
 
-interface eliminasiResult {
-  result: Matrix;
-  process: eliminasiProcessStep[];
-  error: string | null;
+export interface EliminasiResult {
+  steps: ProcessStep[];
+  solutions: number[];
+  error: boolean;
 }
 
-const DisplayingRule = (value: number, variable: number): string => {
-  //   ubah nomor variabel menjadi huruf
-  const variableName = String.fromCharCode(120 + variable); // 120 adalah kode ASCII untuk 'x'
+export const eliminasi = ({
+  coefficients,
+  constants,
+}: InputEliminasi): EliminasiResult => {
+  const n = coefficients.length;
+  const steps: ProcessStep[] = [];
 
-  if (value === 0) {
-    return "";
-  } else if (value === 1) {
-    return ` ${variableName}`;
-  } else if (value === -1) {
-    return ` -${variableName}`;
-  } else if (value > 0) {
-    return ` ${value}${variableName}`;
-  } else {
-    return ` -${-value}${variableName}`;
-  }
-};
-
-const DisplayBaris = (value: number): string => {
-  // ubah nomor variabel menjadi huruf mulai dari A
-  const variableName = String.fromCharCode(65 + value); // 65 adalah kode ASCII untuk 'A'
-  return `Baris ${variableName}`;
-};
-
-const rowElimination = (
-  rowA: number[],
-  rowB: number[],
-  multiplierA: number,
-  multiplierB: number,
-) => {
-  const resultRow: number[] = [];
-  for (let i = 0; i < rowA.length; i++) {
-    resultRow.push(rowA[i] * multiplierA + rowB[i] * multiplierB);
-  }
-  return resultRow;
-};
-
-export const eliminasi = (input: eliminasiInput): eliminasiResult => {
-  const { coef, constants } = input;
-  const n = coef.length;
-  const steps: eliminasiProcessStep[] = [];
-
-  // cek ukuran matriks harus kotak
-  if (coef.some((row) => row.length !== n)) {
-    return { result: [], process: [], error: "Matrix must be square" };
-  }
+  // urutkan baris agar diagonal utama tidak nol
   for (let i = 0; i < n; i++) {
-    const stepDescription = `Eliminasi untuk variabel ${String.fromCharCode(120 + i)}`;
-    const step: eliminasiProcessStep = {
-      step: stepDescription,
-      subProcess: [],
-      stepMatrix: [],
-      subResult: [],
-    };
-    for (let j = i + 1; j < n; j++) {
-      if (i !== j && coef[i][j] !== 0) {
-        const multiplierA = -Number(coef[i][j]) / Number(coef[i][i]);
-        const multiplierB = 1;
-        coef[i] = rowElimination(coef[i], coef[j], multiplierA, multiplierB);
-        constants[i] = rowElimination(
-          constants[i],
-          constants[j],
-          multiplierA,
-          multiplierB,
-        );
-        step.subProcess.push(
-          ` (${multiplierA} × ${DisplayBaris(j)}) + (${multiplierB} × ${DisplayBaris(i)}) }`,
-        );
-      } else {
-        step.subProcess.push(` `);
+    if (coefficients[i][i] === 0) {
+      let swapRow = -1;
+      for (let j = i + 1; j < n; j++) {
+        if (coefficients[j][i] !== 0) {
+          swapRow = j;
+          break;
+        }
       }
+      if (swapRow === -1) {
+        return { steps, solutions: [], error: true };
+      }
+      [coefficients[i], coefficients[swapRow]] = [
+        coefficients[swapRow],
+        coefficients[i],
+      ];
+      [constants[i], constants[swapRow]] = [constants[swapRow], constants[i]];
     }
-    steps.push(step);
   }
 
-  //   back substitution (ntar benerinnya)
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = constants[i][0];
+  // eliminasi
+  for (let i = 0; i < n; i++) {
+    const _description = `Eliminasi untuk variabel ${String.fromCharCode(i + 120)}`;
+    const _coeffBefore = coefficients.map((row) => [...row]);
+    const _constantsBefore = [...constants];
+    const _coeff = coefficients.map((row) => [...row]);
+    const _constants = [...constants];
+    const _processed = [];
     for (let j = i + 1; j < n; j++) {
-      sum -= coef[i][j] * constants[j][0];
+      const factor = _coeff[j][i] / _coeff[i][i];
+      const processedRow = `persamaan ke-${j + 1} - (${factor.toFixed(2)}) * persamaan ke-${i + 1}`;
+      _processed.push(processedRow);
+      for (let k = i; k < n; k++) {
+        _coeff[j][k] -= factor * _coeff[i][k];
+      }
+      _constants[j] -= factor * _constants[i];
     }
-    constants[i][0] = sum / coef[i][i];
+    steps.push({
+      description: _description,
+      coeffBefore: _coeffBefore,
+      constantsBefore: _constantsBefore,
+      coeff: _coeff,
+      processed: _processed,
+      constants: _constants,
+    });
+    coefficients = _coeff.map((row) => [...row]);
+    constants = _constants;
   }
-  return { result: coef, process: steps, error: null };
+
+  // eliminasi balik
+  const solutions = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    const _description = `Eliminasi balik untuk variabel ${String.fromCharCode(i + 120)}`;
+    const _coeffBefore = coefficients.map((row) => [...row]);
+    const _constantsBefore = [...constants];
+    const _coeff = coefficients.map((row) => [...row]);
+    const _constants = [...constants];
+    const _processed = [];
+    let sum = 0;
+    for (let j = i + 1; j < n; j++) {
+      sum += _coeff[i][j] * solutions[j];
+      const processedRow = `persamaan ke-${i + 1} - (${_coeff[i][j].toFixed(2)}) * solusi variabel ${String.fromCharCode(j + 120)}`;
+      _processed.push(processedRow);
+    }
+    _processed.push(
+      `solusi variabel ${String.fromCharCode(i + 120)} = (konstanta ke-${i + 1} - ${sum.toFixed(2)}) / koefisien ${_coeff[i][i].toFixed(2)}`,
+    );
+    solutions[i] = (_constants[i] - sum) / _coeff[i][i];
+    coefficients = _coeff.map((row) => [...row]);
+    constants = _constants;
+    const coeffDisplay = new Array(n).fill(0);
+    coeffDisplay[i] = 1;
+    _coeff.push(...coeffDisplay);
+    constants.push(solutions[i]);
+    steps.push({
+      description: _description,
+      coeffBefore: _coeffBefore,
+      constantsBefore: _constantsBefore,
+      coeff: _coeff,
+      processed: _processed,
+      constants: _constants,
+    });
+  }
+  return { steps, solutions, error: false };
 };
