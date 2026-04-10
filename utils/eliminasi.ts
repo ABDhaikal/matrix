@@ -32,8 +32,6 @@ export const eliminasi = ({
 }: InputEliminasi): EliminasiResult => {
   const n = coefficients.length;
   const steps: ProcessStep[] = [];
-  const coff = hardCopyMatrix(coefficients);
-  const cons = hardCopyArray(constants);
 
   // urutkan baris agar diagonal utama tidak nol
   for (let i = 0; i < n; i++) {

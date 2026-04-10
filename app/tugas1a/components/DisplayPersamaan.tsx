@@ -15,6 +15,9 @@ const validateDisplay = (input: number, selfRow: number[], index: number) => {
   if (input === 1) {
     return isFirstValue ? "" : "+";
   }
+  if (input < 0) {
+    return `${input}`;
+  }
   return isFirstValue ? `${input.toFixed(2)}` : `+ ${input.toFixed(2)}`;
 };
 

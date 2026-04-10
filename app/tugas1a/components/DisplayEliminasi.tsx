@@ -1,8 +1,6 @@
-import DisplayMatrix from "@/app/components/DisplayMatrix";
 import { EliminasiResult } from "@/utils/eliminasi";
 import { FC } from "react";
 import DisplayPersamaan from "./DisplayPersamaan";
-import { ArrowRight } from "lucide-react";
 
 interface DisplayEliminasiProps {
   result: EliminasiResult;
